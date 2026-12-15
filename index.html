@@ -3,113 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6efe0">
+<meta name="theme-color" content="#f7f4ed">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>우리집 오늘</title>
 <style>
   :root{
-    --paper:#f6efe0; --paper2:#fffdf6; --paper3:#efe5d0;
-    --ink:#2a2521; --ink2:#6d6258; --line:#e0d4bd;
-    --mug:#4f7a52; --mug2:#3b5c3e; --seal:#b23a2f; --gold:#a98445; --sun:#f6cf7d;
-    --red:#dc2626;
-    --onmug:#fffdf5; --onseal:#fff6ea;
-    --shadow:0 1px 0 rgba(70,55,35,.05), 0 10px 24px -18px rgba(70,55,35,.5);
+    --paper:#f7f4ed; --paper2:#ffffff; --paper3:#efeae0;
+    --ink:#1e1c19; --ink2:#665f56; --line:#e4ddd0;
+    --mug:#2e6b4a; --mug2:#215238; --seal:#c43e33; --gold:#b5842c; --sun:#f5cd79;
+    --red:#d93829;
+    --onmug:#ffffff; --onseal:#fff8f3;
+    --shadow:0 1px 2px rgba(30,25,20,.04), 0 8px 20px -14px rgba(30,25,20,.18);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --paper:#191816; --paper2:#232220; --paper3:#2c2a26;
-      --ink:#f0e8d8; --ink2:#b6aa99; --line:#3d382f;
-      --mug:#95b98e; --mug2:#aecfa6; --seal:#d96a5e; --gold:#cfa86a; --sun:#ffe2a6;
+      --paper:#151412; --paper2:#1f1e1b; --paper3:#2a2824;
+      --ink:#f2ede4; --ink2:#a9a195; --line:#36332d;
+      --mug:#6fb08a; --mug2:#8bc7a3; --seal:#e26d61; --gold:#d4aa5e; --sun:#ffe09e;
       --red:#f87171;
-      --onmug:#191816; --onseal:#1b1311;
-      --shadow:none;
+      --onmug:#141916; --onseal:#1c1211;
+      --shadow:0 1px 0 rgba(0,0,0,.25);
     }
   }
   html{font-size:16px; -webkit-text-size-adjust:100%;}
-  html[data-big="1"]{font-size:19.5px;}
+  html[data-big="1"]{font-size:18.5px;}
   html[data-big="-1"]{font-size:14px;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   body{
     margin:0; background:var(--paper); color:var(--ink);
     font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-    font-size:1rem; line-height:1.55;
-    background-image:repeating-linear-gradient(0deg, rgba(150,120,70,.035) 0 1px, transparent 1px 4px);
+    font-size:1rem; line-height:1.58; letter-spacing:-.01em;
+    font-variant-numeric:tabular-nums;
   }
   body,button,input,select,textarea{font-family:inherit;}
   .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
 
   /* ---------- top ---------- */
   header.top{
-    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.7rem;
-    padding:.7rem .9rem .6rem;background:var(--paper);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.65rem;
+    padding:.62rem .9rem .48rem;background:var(--paper);border-bottom:1px solid var(--line);
   }
   .seal{
-    flex:0 0 auto;width:2.4rem;height:2.4rem;border-radius:.3rem;padding:.26rem;
+    flex:0 0 auto;width:2.25rem;height:2.25rem;border-radius:.38rem;padding:.24rem;
     background:var(--seal);display:grid;place-items:center;
-    transform:rotate(-4deg);box-shadow:inset 0 0 0 2px rgba(255,246,234,.55), 0 2px 6px -3px rgba(120,40,30,.7);
+    transform:rotate(-3deg);box-shadow:inset 0 0 0 1.5px rgba(255,248,243,.5), 0 2px 6px -3px rgba(120,40,30,.55);
   }
   .seal svg{display:block;width:100%;height:100%;}
   .who{flex:1 1 auto;min-width:0;}
-  .appname{font-family:Hahmlet,serif;font-size:.84rem;letter-spacing:.12em;color:var(--ink2);}
-  .todayline{font-family:Hahmlet,serif;font-size:1.44rem;font-weight:700;line-height:1.2;margin-top:.12rem;}
-  /* 음력 날짜 — 어르신도 한눈에 읽도록 따로 크게, 알약 모양으로 */
+  .appname{font-size:.76rem;font-weight:700;letter-spacing:.08em;color:var(--ink2);}
+  .todayline{font-size:1.18rem;font-weight:800;line-height:1.25;letter-spacing:-.02em;margin-top:.08rem;}
+  /* 음력 날짜 — 헤더 안 정돈된 알약 배지 */
   .todayline .hdrlm{
-    display:inline-block;margin-top:.32rem;padding:.08rem .5rem .16rem;
-    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
-    font-size:1.04rem;font-weight:800;line-height:1.3;color:var(--mug2);letter-spacing:.01em;
+    display:inline-block;margin-top:.22rem;padding:.1rem .48rem .14rem;
+    font-size:.95rem;font-weight:700;line-height:1.3;color:var(--mug2);letter-spacing:-.01em;
     background:var(--paper3);border:1px solid var(--line);border-radius:.45rem;
   }
 
-  /* ---------- 오늘 날짜 (오늘 탭 맨 위 크게) ---------- */
-  .todaycard{
-    background:var(--paper2);border:1px solid var(--line);border-left:5px solid var(--seal);
-    border-radius:.9rem;padding:.62rem .85rem .7rem;margin:0 0 .85rem;box-shadow:var(--shadow);
-  }
-  .todaycard .tlbl{display:block;font-size:.76rem;font-weight:800;letter-spacing:.18em;color:var(--ink2);}
-  .todaycard .tsol{display:block;font-family:Hahmlet,serif;font-size:1.62rem;font-weight:700;line-height:1.22;margin-top:.08rem;}
-  .todaycard .tlun{display:flex;align-items:baseline;gap:.3rem;margin-top:.22rem;line-height:1.25;}
-  .todaycard .tlun i{font-style:normal;font-size:.84rem;font-weight:800;color:var(--mug2);letter-spacing:.04em;}
-  .todaycard .tlun b{font-family:Hahmlet,serif;font-size:1.62rem;font-weight:700;color:var(--mug2);letter-spacing:.01em;}
-  .todaycard .thd{display:block;margin-top:.28rem;font-size:.88rem;font-weight:800;color:var(--red);}
+  /* ---------- 오늘 날짜 카드 (상단 헤더와 중복되어 숨김) ---------- */
+  .todaycard{display:none;}
+  .todaycard .tlbl{display:block;font-size:.72rem;font-weight:800;letter-spacing:.16em;color:var(--ink2);}
+  .todaycard .tsol{display:block;font-family:Hahmlet,serif;font-size:1.48rem;font-weight:700;line-height:1.24;letter-spacing:-.01em;margin-top:.12rem;}
+  .todaycard .tlun{display:flex;align-items:baseline;gap:.35rem;margin-top:.26rem;line-height:1.3;}
+  .todaycard .tlun i{font-style:normal;font-size:.8rem;font-weight:700;color:var(--ink2);letter-spacing:.02em;}
+  .todaycard .tlun b{font-size:1.16rem;font-weight:800;color:var(--mug2);letter-spacing:-.01em;}
+  .todaycard .thd{display:block;margin-top:.3rem;font-size:.84rem;font-weight:700;color:var(--red);}
   .todaycard .thd[hidden]{display:none;}
   .fontbtn{
-    flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.1rem;
-    min-width:3.2rem;min-height:3.1rem;justify-content:center;
-    border:1.5px solid var(--mug);border-radius:.7rem;background:transparent;color:var(--mug2);
-    font-size:.95rem;font-weight:700;cursor:pointer;
+    flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.08rem;
+    min-width:2.85rem;min-height:2.85rem;justify-content:center;padding:.2rem .3rem;
+    border:1.5px solid var(--line);border-radius:.7rem;background:var(--paper2);color:var(--mug2);
+    font-size:.74rem;font-weight:700;cursor:pointer;box-shadow:var(--shadow);text-decoration:none;
   }
-  .fontbtn .aa{font-family:Hahmlet,serif;font-size:1.05rem;line-height:1;}
-  .fontbtn[aria-pressed="true"]{background:var(--mug);color:var(--onmug);}
+  .fontbtn .aa{font-size:1rem;font-weight:800;line-height:1;}
+  .fontbtn svg{width:1.08rem;height:1.08rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .fontbtn.callbtn{
+    background:linear-gradient(165deg, color-mix(in srgb, var(--mug) 84%, #ffffff) 0%, var(--mug) 55%, var(--mug2) 100%);
+    border:1px solid var(--mug2); color:var(--onmug);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 4px 10px -3px color-mix(in srgb, var(--mug2) 55%, transparent);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .fontbtn.callbtn svg{fill:currentColor;stroke:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));}
+  .fontbtn.callbtn:active{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(0,0,0,.22), 0 1px 3px rgba(0,0,0,.15);}
+  .fontbtn[aria-pressed="true"]{background:var(--mug);border-color:var(--mug);color:var(--onmug);}
 
   /* ---------- main ---------- */
-  main{flex:1 1 auto;padding:.9rem .9rem calc(5.4rem + env(safe-area-inset-bottom));}
+  main{flex:1 1 auto;padding:.9rem .95rem calc(5.4rem + env(safe-area-inset-bottom));}
   section.tab{display:none;}
   section.tab.on{display:block;animation:fade .18s ease;}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .pagehead{display:flex;align-items:baseline;gap:.5rem;margin:.2rem 0 .7rem;}
-  .pagehead h1{font-family:Hahmlet,serif;font-size:1.35rem;margin:0;letter-spacing:.02em;}
-  .pagehead span{color:var(--ink2);font-size:.85rem;}
+  .pagehead{display:flex;align-items:baseline;gap:.5rem;margin:.15rem 0 .75rem;}
+  .pagehead h1{font-size:1.3rem;font-weight:800;margin:0;letter-spacing:-.02em;}
+  .pagehead span{color:var(--ink2);font-size:.84rem;font-weight:500;}
 
   .card{
-    background:var(--paper2);border:1px solid var(--line);border-radius:1rem;
-    padding:.85rem 1rem .75rem;margin:0 0 .85rem;box-shadow:var(--shadow);
+    background:var(--paper2);border:1px solid var(--line);border-radius:1.05rem;
+    padding:.95rem 1.05rem .88rem;margin:0 0 .9rem;box-shadow:var(--shadow);
   }
   .card h2{
-    font-family:Hahmlet,serif;font-size:1.08rem;margin:0 0 .55rem;
+    font-size:1.04rem;font-weight:800;letter-spacing:-.015em;margin:0 0 .62rem;padding-bottom:.52rem;
+    border-bottom:1px solid var(--line);
     display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:nowrap;min-width:0;
   }
-  .card h2::after{content:"";order:1;flex:1 1 auto;height:1px;background:var(--line);min-width:.4rem;}
   .card h2>span{flex:0 1 auto;min-width:0;}
   .h2add{
     order:3;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
-    min-height:2.8rem;padding:.2rem .7rem;border-radius:.7rem;border:2px solid var(--mug);
+    min-height:2.3rem;padding:.2rem .72rem;border-radius:.62rem;border:1.5px solid var(--mug);
     background:var(--mug);color:var(--onmug);
-    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
-    font-size:.95rem;font-weight:800;line-height:1;cursor:pointer;white-space:nowrap;
+    font-size:.84rem;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;
   }
-  .h2add:active{filter:brightness(.9);}
-  html[data-big="1"] .h2add{font-size:.9rem;padding:.2rem .55rem;min-height:2.9rem;}
+  .h2add:active{filter:brightness(.92);}
+  html[data-big="1"] .h2add{font-size:.82rem;padding:.2rem .6rem;min-height:2.45rem;}
   /* 항목 하나하나의 [수정] */
   .editbtn{
     flex:0 0 auto;min-height:2.7rem;border:1.5px solid var(--mug);background:transparent;
@@ -136,7 +140,7 @@
 
   /* 달 이동 */
   .monthbar{display:flex;align-items:center;gap:.5rem;margin:0 0 .8rem;}
-  .monthbar b{flex:1 1 auto;text-align:center;font-family:Hahmlet,serif;font-size:1.05rem;font-weight:700;}
+  .monthbar b{flex:1 1 auto;text-align:center;font-size:1.06rem;font-weight:800;letter-spacing:-.01em;}
   .mbtn{flex:0 0 auto;min-width:2.9rem;min-height:2.9rem;border:1.5px solid var(--line);border-radius:.7rem;background:var(--paper2);color:var(--mug2);font-size:1rem;font-weight:800;cursor:pointer;}
   .mbtn:active{background:var(--paper3);}
   .mbtn.now{font-size:.8rem;padding:0 .6rem;min-width:0;}
@@ -191,11 +195,11 @@
     border:0;background:transparent;padding:0;cursor:pointer;
   }
   .chkbox .box{
-    width:1.75rem;height:1.75rem;border:2.5px solid var(--mug);border-radius:.4rem;
-    display:grid;place-items:center;color:transparent;font-size:1.05rem;font-weight:800;
-    transition:transform .13s ease, background .13s ease;
+    width:1.52rem;height:1.52rem;border:2px solid var(--mug);border-radius:.42rem;
+    display:grid;place-items:center;color:transparent;font-size:.95rem;font-weight:800;
+    transition:transform .12s ease, background .12s ease;
   }
-  .chkbox[aria-pressed="true"] .box{background:var(--mug);color:var(--onmug);transform:rotate(-7deg) scale(.96);}
+  .chkbox[aria-pressed="true"] .box{background:var(--mug);color:var(--onmug);transform:scale(.96);}
   .chkbody{
     flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.4rem;
     min-height:3.4rem;padding:.45rem 0 .45rem .15rem;border:0;background:transparent;
@@ -216,12 +220,12 @@
   .liopen .nmtxt{flex:1 1 auto;min-width:0;}
 
   /* dday list */
-  .ev{display:flex;align-items:center;gap:.55rem;padding:.55rem 0;border-bottom:1px dashed var(--line);}
+  .ev{display:flex;align-items:center;gap:.6rem;padding:.58rem 0;border-bottom:1px dashed var(--line);}
   .ev:last-child{border-bottom:0;}
-  .ev .when{flex:0 0 auto;width:3.9rem;text-align:center;font-family:Hahmlet,serif;line-height:1.15;}
-  .ev .when b{display:block;font-size:1.15rem;}
-  .ev .when i{font-style:normal;font-size:.72rem;color:var(--ink2);white-space:nowrap;}
-  .ev .when i.lm{display:block;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:.66rem;color:var(--ink2);opacity:.85;letter-spacing:-.01em;}
+  .ev .when{flex:0 0 auto;width:3.8rem;text-align:center;line-height:1.2;}
+  .ev .when b{display:block;font-size:1.12rem;font-weight:800;}
+  .ev .when i{font-style:normal;font-size:.72rem;font-weight:600;color:var(--ink2);white-space:nowrap;}
+  .ev .when i.lm{display:block;font-size:.66rem;color:var(--ink2);opacity:.85;letter-spacing:-.01em;}
   /* 공휴일·일은 빨강 */
   .ev .when.red b,.ev .when.red>i{color:var(--red);}
   .ev .when.red>i.lm{color:var(--ink2);}
@@ -238,8 +242,8 @@
   .ev .what small{display:block;color:var(--ink2);font-size:.76rem;line-height:1.35;}
   .ev .what small.sched{color:var(--mug2);font-weight:700;}
   .dd{
-    flex:0 0 auto;min-width:2.9rem;text-align:center;font-weight:800;font-size:.86rem;
-    padding:.28rem .45rem;border-radius:999px;background:var(--paper3);color:var(--mug2);
+    flex:0 0 auto;min-width:3rem;text-align:center;font-weight:800;font-size:.78rem;
+    padding:.26rem .5rem;border-radius:999px;background:var(--paper3);color:var(--mug2);
   }
   .dd.hot{background:var(--seal);color:var(--onseal);}
   .dd.soon{background:var(--gold);color:#261c0c;}
@@ -264,13 +268,15 @@
   .btnrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;}
   /* 항목 고치기·추가 팝업 안 [말로 시키기] — 저장/삭제/닫기 위에 한 줄 */
   .btn-mic{
-    flex:1 1 100%;min-width:0;display:flex;align-items:center;justify-content:center;
-    min-height:2.9rem;padding:.3rem .7rem;border-radius:.7rem;
-    border:1.5px dashed var(--mug);background:var(--paper);color:var(--mug2);
-    text-decoration:none;font-size:.9rem;font-weight:800;line-height:1.25;text-align:center;
+    flex:1 1 100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:.42rem;
+    min-height:2.85rem;padding:.35rem .8rem;border-radius:.75rem;
+    border:1px solid color-mix(in srgb, var(--mug) 30%, var(--line));
+    background:color-mix(in srgb, var(--mug) 9%, var(--paper2));color:var(--mug2);
+    text-decoration:none;font-size:.9rem;font-weight:700;line-height:1.25;text-align:center;
     overflow-wrap:anywhere;
   }
-  .btn-mic:active{background:var(--paper3);}
+  .btn-mic svg{flex:0 0 auto;width:1.05rem;height:1.05rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .btn-mic:active{background:color-mix(in srgb, var(--mug) 18%, var(--paper2));}
   html[data-big="1"] .btn-mic{font-size:.86rem;min-height:3rem;padding:.3rem .5rem;}
 
   .chips{display:flex;gap:.4rem;overflow-x:auto;padding:.15rem 0 .35rem;scrollbar-width:none;min-width:0;}
@@ -322,7 +328,7 @@
   .moneyrow .tick[aria-pressed="true"]{background:var(--mug);color:var(--onmug);}
 
   /* 고지서 사진 */
-  .subh{font-family:Hahmlet,serif;font-size:1rem;margin:0 0 .45rem;color:var(--ink);}
+  .subh{font-size:.98rem;font-weight:800;margin:0 0 .45rem;color:var(--ink);}
   .acct{border-bottom:1px dashed var(--line);padding:.5rem 0;}
   .acct:last-child{border-bottom:0;}
   .acctrow{display:flex;align-items:center;gap:.4rem;margin-bottom:.35rem;min-width:0;}
@@ -350,10 +356,10 @@
     display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;
     margin-top:.7rem;padding-top:.6rem;border-top:2px solid var(--line);
   }
-  .total b{font-family:Hahmlet,serif;font-size:1.9rem;line-height:1.1;}
-  .total span{color:var(--ink2);font-size:.85rem;}
+  .total b{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;}
+  .total span{color:var(--ink2);font-size:.84rem;font-weight:600;}
 
-  .bignum{font-family:Hahmlet,serif;font-size:2rem;line-height:1.15;}
+  .bignum{font-size:1.85rem;font-weight:800;letter-spacing:-.02em;line-height:1.15;}
   .kv{display:flex;justify-content:space-between;gap:.5rem;padding:.35rem 0;font-size:.95rem;}
   .kv span{color:var(--ink2);}
 
@@ -362,17 +368,18 @@
     position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:var(--paper);
     background:color-mix(in srgb, var(--paper) 94%, transparent);
-    backdrop-filter:blur(8px);
+    backdrop-filter:blur(10px);
     border-top:1px solid var(--line);
-    padding:.3rem .2rem calc(.3rem + env(safe-area-inset-bottom));
+    box-shadow:0 -2px 10px rgba(0,0,0,.03);
+    padding:.26rem .2rem calc(.26rem + env(safe-area-inset-bottom));
   }
   nav .inner{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:0;}
   nav button{
-    display:flex;flex-direction:column;align-items:center;gap:.15rem;
-    padding:.35rem 0 .3rem;min-height:3.5rem;border:0;background:transparent;color:var(--ink2);
+    display:flex;flex-direction:column;align-items:center;gap:.16rem;
+    padding:.32rem 0 .28rem;min-height:3.35rem;border:0;background:transparent;color:var(--ink2);
     font-size:.72rem;font-weight:700;cursor:pointer;letter-spacing:-.01em;
   }
-  nav button svg{width:1.5rem;height:1.5rem;stroke:currentColor;fill:none;stroke-width:1.7;
+  nav button svg{width:1.4rem;height:1.4rem;stroke:currentColor;fill:none;stroke-width:1.75;
     stroke-linecap:round;stroke-linejoin:round;}
   nav button[aria-current="true"]{color:var(--mug2);}
   nav button[aria-current="true"] svg{stroke-width:2.2;}
@@ -398,13 +405,13 @@
     background:var(--paper2);border-radius:1.1rem 1.1rem 0 0;
     padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));border-top:3px solid var(--mug);
   }
-  .sheet h3{font-family:Hahmlet,serif;margin:0 0 .6rem;font-size:1.15rem;}
+  .sheet h3{font-size:1.12rem;font-weight:800;letter-spacing:-.015em;margin:0 0 .6rem;}
   /* 삭제 확인 창 (미니앱에서는 브라우저 confirm이 듣지 않아 직접 띄웁니다) */
   .sheet .delbox{
     width:100%;max-width:520px;background:var(--paper2);border-radius:1.1rem 1.1rem 0 0;
     padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));border-top:3px solid var(--seal);
   }
-  .delbox h3{font-family:Hahmlet,serif;margin:0 0 .45rem;font-size:1.12rem;}
+  .delbox h3{font-size:1.1rem;font-weight:800;margin:0 0 .45rem;}
   .delbox p{margin:0 0 .2rem;color:var(--ink2);font-size:.93rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}
   .delbox p .name{color:var(--ink);font-weight:800;}
 
@@ -463,18 +470,18 @@
   /* ---------- 전체 검색 (상단 고정) ---------- */
   .topdock{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);}
   header.top{position:static;border-bottom:0;background:transparent;}
-  .searchwrap{padding:0 .9rem .62rem;}
+  .searchwrap{padding:0 .9rem .55rem;}
   .sbox{
-    display:flex;align-items:center;gap:.4rem;min-height:3rem;
-    background:var(--paper2);border:1.8px solid var(--line);border-radius:.85rem;
-    padding:0 .45rem 0 .6rem;box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:.4rem;min-height:2.75rem;
+    background:var(--paper2);border:1.5px solid var(--line);border-radius:.85rem;
+    padding:0 .4rem 0 .6rem;box-shadow:var(--shadow);
   }
   .sbox:focus-within{border-color:var(--mug);}
-  .sbox .sicon{flex:0 0 auto;width:1.25rem;height:1.25rem;stroke:var(--ink2);fill:none;stroke-width:2.1;stroke-linecap:round;}
+  .sbox .sicon{flex:0 0 auto;width:1.18rem;height:1.18rem;stroke:var(--ink2);fill:none;stroke-width:2.1;stroke-linecap:round;}
   .sbox:focus-within .sicon{stroke:var(--mug2);}
   #searchInput{
     flex:1 1 auto;min-width:0;width:auto;border:0;border-radius:0;background:transparent;
-    min-height:2.95rem;padding:.2rem 0;font-size:1rem;color:var(--ink);
+    min-height:2.7rem;padding:.15rem 0;font-size:.96rem;color:var(--ink);
     -webkit-appearance:none;appearance:none;
   }
   #searchInput::placeholder{color:var(--ink2);opacity:.9;font-size:.9rem;letter-spacing:-.01em;}
@@ -494,7 +501,7 @@
   body.is-search section.tab,
   body.is-search section.tab.on{display:none;}
   .shead{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin:.1rem 0 .65rem;}
-  .shead b{font-family:Hahmlet,serif;font-size:1.02rem;min-width:0;overflow-wrap:anywhere;}
+  .shead b{font-size:1.02rem;font-weight:800;min-width:0;overflow-wrap:anywhere;}
   .shead span{flex:0 0 auto;font-size:.82rem;color:var(--ink2);font-weight:700;}
   .sres{
     display:flex;align-items:flex-start;gap:.55rem;width:100%;text-align:left;
@@ -528,18 +535,18 @@
   .sres mark{background:var(--sun);color:var(--ink);border-radius:.2rem;}
   @media (prefers-color-scheme: dark){ .sres mark{background:#7d6420;color:#fff6df;} }
   .sempty{background:var(--paper2);border:1px dashed var(--line);border-radius:.9rem;padding:1.1rem .9rem;text-align:center;}
-  .sempty b{display:block;font-family:Hahmlet,serif;font-size:1.02rem;margin-bottom:.3rem;}
+  .sempty b{display:block;font-size:1.02rem;font-weight:800;margin-bottom:.3rem;}
   .sempty span{display:block;font-size:.86rem;color:var(--ink2);line-height:1.5;word-break:keep-all;}
 
   /* ---------- 살림 두 갈래 · 🚗 차량관리 ---------- */
   :root{
-    --c-maint:#4f7a52; --c-repair:#b23a2f; --c-ins:#3b6d8f; --c-part:#a98445;
-    --c-acc:#7d5691; --c-tax:#41707a; --c-fuel:#a8681f; --c-etc:#6d6258;
+    --c-maint:#2e6b4a; --c-repair:#c43e33; --c-ins:#2e638a; --c-part:#b5842c;
+    --c-acc:#78528d; --c-tax:#356975; --c-fuel:#a8681f; --c-etc:#665f56;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --c-maint:#95b98e; --c-repair:#d96a5e; --c-ins:#8db8d6; --c-part:#cfa86a;
-      --c-acc:#c0a6d8; --c-tax:#8fc3c9; --c-fuel:#e3b273; --c-etc:#b6aa99;
+      --c-maint:#6fb08a; --c-repair:#e26d61; --c-ins:#8db8d6; --c-part:#d4aa5e;
+      --c-acc:#c0a6d8; --c-tax:#8fc3c9; --c-fuel:#e3b273; --c-etc:#a9a195;
     }
   }
   .subseg{display:flex;gap:.3rem;padding:.28rem;margin:0 0 .8rem;background:var(--paper3);border:1px solid var(--line);border-radius:1rem;}
@@ -555,7 +562,7 @@
   .vehmain{flex:1 1 auto;min-width:0;display:block;}
   .vehmain .vehno{display:block;}
   .vehmain .vehmeta{display:block;}
-  .vehno{min-width:0;font-family:Hahmlet,serif;font-size:1.1rem;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;}
+  .vehno{min-width:0;font-size:1.08rem;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere;}
   .vehmeta{font-size:.8rem;color:var(--ink2);line-height:1.45;margin-top:.1rem;overflow-wrap:anywhere;}
   .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
   html[data-big="1"] .vgrid{grid-template-columns:1fr;}
@@ -566,7 +573,7 @@
   .vlog{border-bottom:1px dashed var(--line);}
   .vlog:last-child{border-bottom:0;}
   .vlhead{display:flex;align-items:flex-start;gap:.5rem;width:100%;min-height:3.2rem;padding:.5rem 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}
-  .vlhead .when{flex:0 0 auto;width:3.1rem;text-align:center;font-family:Hahmlet,serif;line-height:1.15;}
+  .vlhead .when{flex:0 0 auto;width:3.1rem;text-align:center;line-height:1.18;}
   .vlhead .when b{display:block;font-size:.96rem;}
   .vlhead .when i{font-style:normal;font-size:.68rem;color:var(--ink2);}
   .vlhead .when.red b{color:var(--red);}
@@ -585,14 +592,15 @@
 /* 보기용 사본: 피클 앱 '우리집 오늘'의 저장값을 이 브라우저로 옮겨 둔 것 */
 (function(){
   var SEED = {
-  "bn:ui:big": "1",
+  "bn:ui:bg": "white",
+  "bn:ui:big": "0",
   "bn:bd2:khs": "{\"t\":\"며느리 생일\",\"lunar\":false,\"m\":4,\"d\":20}",
   "bn:bd2:mom": "{\"t\": \"어머니 생신\", \"lunar\": true, \"m\": 5, \"d\": 27}",
   "bn:bd2:nmj": "{\"t\": \"가족 A 생일\", \"lunar\": true, \"m\": 2, \"d\": 3}",
   "bn:bd2:nmk": "{\"t\": \"가족 B 생일\", \"lunar\": true, \"m\": 11, \"d\": 9}",
   "bn:meal:am": "된장찌개",
   "bn:bd2:anniv": "{\"t\":\"결혼기념일\",\"lunar\":false,\"m\":10,\"d\":23}",
-  "bn:hidden_ids": "[\"birth:hyeonjeong\", \"birth:yongsuk\", \"birth:jaemin\", \"birth:miyang\", \"birth:jeongim\", \"birth:minseon\", \"birth:yeongi\", \"birth:ansuk\", \"birth:gihun\"]",
+  "bn:hidden_ids": "[\"birth:hyeonjeong\", \"birth:yongsuk\", \"birth:jaemin\", \"birth:miyang\", \"birth:jeongim\", \"birth:minseon\", \"birth:yeongi\", \"birth:ansuk\", \"rite:hansik\", \"birth:gihun\"]",
   "bn:ov:fm:12:0": "{\"t\":\"마늘 · 양파 보온 확인\",\"sub\":\"12/16(수) 내일 추위 대비 · 짚·부직포 들뜬 데·구멍 확인\"}",
   "bn:ov:fm:12:2": "{\"t\":\"농기계 월동 정비\",\"sub\":\"12/16(수) 내일 경운기 수리 예정\",\"d\":\"2026-12-16\"}",
   "bn:veh:paeton": "{\"no\":\"12가****\",\"model\":\"폭스바겐 페이톤\",\"insp\":\"2027-12-20\",\"ins\":\"\",\"km\":\"\",\"memo\":\"\",\"ord\":2}",
@@ -604,9 +612,13 @@
   "bn:ev:1765800000002": "{\"t\": \"할아버지 제사\", \"d\": \"2027-08-14\", \"cat\": \"rite\", \"note\": \"음력 7월 13일 · 해마다 양력이 달라져요\"}",
   "bn:ev:1765800000003": "{\"t\":\"농협 노래교실\",\"cat\":\"today\",\"wd\":4,\"tm\":\"09:00\",\"tm2\":\"09:20\",\"note\":\"매주 목요일 · 9시 출발, 9시 20분 시작\"}",
   "bn:ev:1765800000004": "{\"t\": \"어머니 치과\", \"d\": \"2026-12-19\", \"tm\": \"10:00\", \"cat\": \"health\", \"note\": \"동두천 · 오전 10시\"}",
+  "bn:ev:1765800000006": "{\"t\":\"며느리 세븐일레븐 매장 방문\",\"d\":\"2026-12-16\",\"tm\":\"11:00\",\"cat\":\"today\",\"note\":\"판교봇들9단지점 · 오전 11시 방문\"}",
+  "bn:ev:1765800000007": "{\"t\":\"페이톤 사고 견적 (12가****)\",\"d\":\"2026-12-17\",\"tm\":\"11:00\",\"cat\":\"today\",\"note\":\"아우토플라츠 판교 · 오전 11시\"}",
   "bn:ov:mc:cultivator": "{\"t\":\"경운기 점검\",\"sub\":\"12/16(수) 내일 수리 예정\"}",
   "bn:shop:1797265661869": "삼겹살 과일",
-  "bn:ck:shop:1797265661869": "1"
+  "bn:ck:shop:1797265661869": "1",
+  "bn:li:bill:1797322974550": "{\"t\":\"국민연금 11월 · 독촉 2건\",\"sub\":\"합계 245,480원 (122,540원 + 122,940원) · 기한 12/10 경과 · 전자납부 ****-*****-***** / *****\",\"d\":\"\"}",
+  "bn:bill:li:bill:1797322974550:2026-12:amt": "245480"
   };
   try{
     for (var k in SEED){
@@ -632,6 +644,9 @@
       <div class="appname">우리집 오늘</div>
       <div class="todayline" id="headerDate">오늘</div>
     </div>
+    <a class="fontbtn callbtn" href="prompt:📞 보내기를 누르면 채팅창으로 연결됩니다. 화면의 '전화 연결하기'를 눌러 주세요." aria-label="비서에게 전화 연결하기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/><path d="M15.5 4.5a5 5 0 0 1 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M15.5 1.8a7.7 7.7 0 0 1 6.7 6.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity=".7"/></svg><span>전화</span>
+    </a>
     <button class="fontbtn" id="fontBtn" aria-pressed="false" aria-label="글씨 크게">
       <span class="aa">가</span><span>크게</span>
     </button>
@@ -652,7 +667,7 @@
   </div>
 
   <div class="snapnote" id="snapNote" role="note">
-    <b>보기용 사본</b> · 2026년 12월 15일 낮 기준으로 올린 화면입니다.<br>
+    <b>보기용 사본</b> · 2026년 12월 16일 기준으로 올린 화면입니다.<br>
     여기서 고친 내용은 저장되지 않고, 피클 앱의 <b>우리집 오늘</b>에는 반영되지 않습니다.
     <br><span class="snapnote-sub">‘말로 시키기’·사진 올리기·항목 추가는 피클 앱에서 하세요.</span>
     <button type="button" class="snapnote-x" id="snapNoteX" aria-label="안내 닫기">✕</button>
@@ -1126,7 +1141,7 @@
       </div>
       <div class="muted" id="itMsg" style="min-height:1.2em"></div>
       <div class="btnrow">
-        <a class="btn-mic" href="prompt:우리집 오늘 항목을 말로 수정·삭제할게요">말로 시키기</a>
+        <a class="btn-mic" href="prompt:🎙️ 보내기를 누르면 채팅창으로 연결됩니다. 채팅창에서 마이크나 전화를 눌러 말씀해 주세요."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"/></svg><span>말로 시키기</span></a>
         <button type="submit" class="btn solid" id="itSave" style="flex:2 1 8rem">저장</button>
         <button type="button" class="btn del-x" id="itDelete" style="flex:1 1 5rem">삭제</button>
         <button type="button" class="btn" id="itClose" style="flex:1 1 4.5rem">닫기</button>
@@ -1145,7 +1160,7 @@
       <div class="field"><label for="vehMemo">메모 (안 써도 됩니다)</label><input type="text" id="vehMemo" placeholder="예: 아우토플라츠 판교에서 정비"></div>
       <div class="muted" id="vehMsg" style="min-height:1.2em"></div>
       <div class="btnrow">
-        <a class="btn-mic" href="prompt:우리집 오늘 살림 탭 차량관리에 차를 등록할게요">말로 시키기</a>
+        <a class="btn-mic" href="prompt:🎙️ 보내기를 누르면 채팅창으로 연결됩니다. 채팅창에서 마이크나 전화를 눌러 차량을 등록해 주세요."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"/></svg><span>말로 시키기</span></a>
         <button type="submit" class="btn solid" style="flex:2 1 8rem">저장</button>
         <button type="button" class="btn del-x" id="vehDelete" style="flex:1 1 5rem">삭제</button>
         <button type="button" class="btn" id="vehClose" style="flex:1 1 4.5rem">닫기</button>
@@ -3111,7 +3126,7 @@
       '<div class="field"><label>메모 · 정비소 (안 써도 됩니다)</label><input type="text" data-vf="memo" value="' + esc(l ? l.memo : "") + '" placeholder="예: 아우토플라츠 판교"></div>' +
       '<div class="muted vmsg" style="min-height:1.2em"></div>' +
       '<div class="btnrow">' +
-        '<a class="btn-mic" href="prompt:우리집 오늘 살림 탭 차량관리에 차량 내역을 말로 적을게요">말로 시키기</a>' +
+        '<a class="btn-mic" href="prompt:🎙️ 보내기를 누르면 채팅창으로 연결됩니다. 채팅창에서 마이크나 전화를 눌러 차량 내역을 적어 주세요."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"/></svg><span>말로 시키기</span></a>' +
         '<button type="button" class="btn solid" data-vsave="1" style="flex:2 1 8rem">저장</button>' +
         (l ? '<button type="button" class="btn del-x" data-del="' + esc(l.key) + '" data-delname="' + esc(l.t) + '" style="flex:1 1 5rem">삭제</button>' : "") +
         '<button type="button" class="btn" data-vclose="1" style="flex:1 1 4.5rem">닫기</button>' +
