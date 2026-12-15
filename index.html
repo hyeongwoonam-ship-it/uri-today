@@ -51,9 +51,28 @@
   }
   .seal svg{display:block;width:100%;height:100%;}
   .who{flex:1 1 auto;min-width:0;}
-  .appname{font-family:Hahmlet,serif;font-size:.95rem;letter-spacing:.12em;color:var(--ink2);}
-  .todayline{font-family:Hahmlet,serif;font-size:1.3rem;font-weight:700;line-height:1.25;}
-  .todayline .hdrlm{display:block;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:.72rem;font-weight:600;color:var(--ink2);letter-spacing:.01em;margin-top:.05rem;}
+  .appname{font-family:Hahmlet,serif;font-size:.84rem;letter-spacing:.12em;color:var(--ink2);}
+  .todayline{font-family:Hahmlet,serif;font-size:1.44rem;font-weight:700;line-height:1.2;margin-top:.12rem;}
+  /* 음력 날짜 — 어르신도 한눈에 읽도록 따로 크게, 알약 모양으로 */
+  .todayline .hdrlm{
+    display:inline-block;margin-top:.32rem;padding:.08rem .5rem .16rem;
+    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    font-size:1.04rem;font-weight:800;line-height:1.3;color:var(--mug2);letter-spacing:.01em;
+    background:var(--paper3);border:1px solid var(--line);border-radius:.45rem;
+  }
+
+  /* ---------- 오늘 날짜 (오늘 탭 맨 위 크게) ---------- */
+  .todaycard{
+    background:var(--paper2);border:1px solid var(--line);border-left:5px solid var(--seal);
+    border-radius:.9rem;padding:.62rem .85rem .7rem;margin:0 0 .85rem;box-shadow:var(--shadow);
+  }
+  .todaycard .tlbl{display:block;font-size:.76rem;font-weight:800;letter-spacing:.18em;color:var(--ink2);}
+  .todaycard .tsol{display:block;font-family:Hahmlet,serif;font-size:1.62rem;font-weight:700;line-height:1.22;margin-top:.08rem;}
+  .todaycard .tlun{display:flex;align-items:baseline;gap:.3rem;margin-top:.22rem;line-height:1.25;}
+  .todaycard .tlun i{font-style:normal;font-size:.84rem;font-weight:800;color:var(--mug2);letter-spacing:.04em;}
+  .todaycard .tlun b{font-family:Hahmlet,serif;font-size:1.62rem;font-weight:700;color:var(--mug2);letter-spacing:.01em;}
+  .todaycard .thd{display:block;margin-top:.28rem;font-size:.88rem;font-weight:800;color:var(--red);}
+  .todaycard .thd[hidden]{display:none;}
   .fontbtn{
     flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.1rem;
     min-width:3.2rem;min-height:3.1rem;justify-content:center;
@@ -112,8 +131,8 @@
   .delbtn.block{display:block;min-height:2.6rem;font-size:.82rem;}
   html[data-big="1"] .delbtn{font-size:.78rem;padding:.2rem .4rem;}
   .btn.del-x{border-color:var(--seal);color:var(--seal);}
-  .muted{color:var(--ink2);font-size:.85rem;margin:.35rem 0 0;}
-  .note{background:var(--paper3);border-radius:.6rem;padding:.5rem .65rem;color:var(--ink2);font-size:.82rem;margin:.5rem 0 0;}
+  .muted{color:var(--ink2);font-size:.85rem;margin:.35rem 0 0;word-break:keep-all;overflow-wrap:anywhere;}
+  .note{background:var(--paper3);border-radius:.6rem;padding:.5rem .65rem;color:var(--ink2);font-size:.82rem;margin:.5rem 0 0;word-break:keep-all;overflow-wrap:anywhere;}
 
   /* 달 이동 */
   .monthbar{display:flex;align-items:center;gap:.5rem;margin:0 0 .8rem;}
@@ -131,24 +150,29 @@
   .cfrow{border-bottom:1px dashed var(--line);padding:.45rem 0;}
   .cfrow:last-child{border-bottom:0;}
   .cfmain{display:flex;align-items:center;gap:.4rem;min-width:0;}
+  .cfopen{
+    flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.4rem;
+    border:0;background:transparent;color:inherit;font:inherit;text-align:left;
+    padding:.35rem 0;min-height:2.9rem;cursor:pointer;
+  }
   .cftag{flex:0 0 auto;font-size:.7rem;font-weight:800;border-radius:.4rem;padding:.12rem .35rem;line-height:1.35;}
   .cftag.in{background:var(--mug);color:var(--onmug);}
   .cftag.out{background:var(--paper3);color:var(--mug2);border:1px solid var(--line);}
-  .cft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cft{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:keep-all;}
   .cfmain b.in{color:var(--mug2);white-space:nowrap;}
   .cfmain b.out{color:var(--seal);white-space:nowrap;}
   .cfsub{font-size:.78rem;color:var(--ink2);margin:.15rem 0 0;}
   /* 단골 · 비상 연락처 */
   .telrow{gap:.5rem;}
   .telcall{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:3.4rem;min-height:2.9rem;border-radius:.7rem;background:var(--mug);color:var(--onmug);text-decoration:none;font-size:.86rem;font-weight:800;}
-  .telwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.25;}
+  .telwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.25;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:.35rem 0;min-height:2.9rem;cursor:pointer;}
+  .telwho .telnm{display:block;font-weight:700;}
   .telwho b{font-weight:700;}
-  .telwho .telnum{color:var(--ink2);font-size:.78rem;}
+  .telwho .telnum{display:block;color:var(--ink2);font-size:.78rem;}
 
   /* rows & checks */
-  .chkrow{display:flex;align-items:center;gap:.25rem;border-bottom:1px dashed var(--line);}
+  .chkrow{display:flex;align-items:stretch;gap:.1rem;border-bottom:1px dashed var(--line);}
   .chkrow:last-child{border-bottom:0;}
-  .chkrow .chk{border-bottom:0;flex:1 1 auto;min-width:0;}
   .xdel{
     flex:0 0 auto;min-width:2.2rem;min-height:2.2rem;border:1.5px solid var(--line);border-radius:.5rem;
     background:transparent;color:var(--ink2);font-size:.9rem;font-weight:800;cursor:pointer;line-height:1;
@@ -161,26 +185,38 @@
     color:var(--ink2);font-size:.74rem;font-weight:700;cursor:pointer;
   }
   .tool.x{color:var(--seal);border-color:var(--seal);}
-  .chk{
-    display:flex;align-items:center;gap:.7rem;width:100%;min-height:3.4rem;
-    padding:.4rem 0;border:0;border-bottom:1px dashed var(--line);
-    background:transparent;color:inherit;font-size:1.02rem;text-align:left;cursor:pointer;
+  /* 체크 칸(누르면 했어요)과 글 칸(누르면 상세로)을 따로 둡니다 */
+  .chkbox{
+    flex:0 0 auto;display:grid;place-items:center;width:2.9rem;min-height:3.4rem;
+    border:0;background:transparent;padding:0;cursor:pointer;
   }
-  .chk:last-child{border-bottom:0;}
-  .chk .box{
-    flex:0 0 auto;width:1.65rem;height:1.65rem;border:2.5px solid var(--mug);border-radius:.4rem;
-    display:grid;place-items:center;color:transparent;font-size:1rem;font-weight:800;
+  .chkbox .box{
+    width:1.75rem;height:1.75rem;border:2.5px solid var(--mug);border-radius:.4rem;
+    display:grid;place-items:center;color:transparent;font-size:1.05rem;font-weight:800;
     transition:transform .13s ease, background .13s ease;
   }
-  .chk[aria-pressed="true"] .box{background:var(--mug);color:var(--onmug);transform:rotate(-7deg) scale(.96);}
-  .chk .txt{flex:1 1 auto;min-width:0;}
-  .chk .sub{display:block;color:var(--ink2);font-size:.78rem;margin-top:.1rem;}
-  .chk .sub.when{color:var(--mug2);font-weight:700;}
-  .chk[aria-pressed="true"] .txt{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--line);}
-  .chk[aria-pressed="true"]{opacity:.75;}
+  .chkbox[aria-pressed="true"] .box{background:var(--mug);color:var(--onmug);transform:rotate(-7deg) scale(.96);}
+  .chkbody{
+    flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.4rem;
+    min-height:3.4rem;padding:.45rem 0 .45rem .15rem;border:0;background:transparent;
+    color:inherit;font:inherit;text-align:left;cursor:pointer;
+  }
+  .chkbody .txt{flex:1 1 auto;min-width:0;font-size:1.02rem;word-break:keep-all;overflow-wrap:anywhere;}
+  .chkbody .sub{display:block;color:var(--ink2);font-size:.78rem;margin-top:.1rem;}
+  .chkbody .sub.when{color:var(--mug2);font-weight:700;}
+  .chkrow.on .txt{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--line);}
+  .chkrow.on .chkbody{opacity:.8;}
+  /* 목록 줄 → 다음 단계 표시 */
+  .chev{flex:0 0 auto;color:var(--ink2);opacity:.5;font-size:1.25rem;font-weight:800;line-height:1;}
+  .liopen{
+    display:flex;align-items:center;gap:.4rem;flex:1 1 auto;min-width:0;
+    border:0;background:transparent;color:inherit;font:inherit;text-align:left;
+    padding:.4rem 0;min-height:2.9rem;cursor:pointer;line-height:1.35;
+  }
+  .liopen .nmtxt{flex:1 1 auto;min-width:0;}
 
   /* dday list */
-  .ev{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px dashed var(--line);}
+  .ev{display:flex;align-items:center;gap:.55rem;padding:.55rem 0;border-bottom:1px dashed var(--line);}
   .ev:last-child{border-bottom:0;}
   .ev .when{flex:0 0 auto;width:3.9rem;text-align:center;font-family:Hahmlet,serif;line-height:1.15;}
   .ev .when b{display:block;font-size:1.15rem;}
@@ -192,6 +228,13 @@
   .ev .when i.hd{display:block;font-style:normal;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;font-size:.61rem;line-height:1.3;color:var(--red);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em;}
   .dlm{display:block;margin-top:.1rem;font-size:.84rem;color:var(--ink2);}
   .ev .what{flex:1 1 auto;min-width:0;font-size:.98rem;}
+  /* 일정 한 줄의 글 부분 — 누르면 상세로 */
+  .ev .what.evbody{
+    display:flex;align-items:center;gap:.35rem;border:0;background:transparent;
+    color:inherit;font:inherit;text-align:left;padding:.12rem 0;min-height:2.8rem;cursor:pointer;
+  }
+  .ev .what .wh{flex:1 1 auto;min-width:0;line-height:1.38;word-break:keep-all;overflow-wrap:anywhere;}
+  .ev .what .wh b{font-weight:700;}
   .ev .what small{display:block;color:var(--ink2);font-size:.76rem;line-height:1.35;}
   .ev .what small.sched{color:var(--mug2);font-weight:700;}
   .dd{
@@ -260,7 +303,7 @@
   .moneyrow:last-child{border-bottom:0;}
   .moneyrow .nm{flex:1 1 auto;min-width:0;font-size:.98rem;}
   html[data-big="1"] .moneyrow{gap:.4rem;flex-wrap:wrap;row-gap:.35rem;}
-  html[data-big="1"] .moneyrow .nm{flex:1 1 100%;}
+  html[data-big="1"] .moneyrow.hasamt .nm{flex:1 1 100%;}
   html[data-big="1"] .moneyrow input.amt{flex:0 0 5.4rem;}
   html[data-big="1"] .moneyrow .auto{padding:.22rem .4rem;}
   .moneyrow input.amt{flex:0 0 6.4rem;width:auto;min-width:0;min-height:2.7rem;text-align:right;font-size:.98rem;}
@@ -296,6 +339,8 @@
   .ph img{flex:0 0 auto;width:4.4rem;height:4.4rem;object-fit:cover;border-radius:.5rem;
     border:1px solid var(--line);background:var(--paper3);cursor:zoom-in;}
   .ph .phmeta{flex:1 1 auto;min-width:0;font-size:.94rem;line-height:1.3;}
+  .ph .phopen{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.35rem;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:.3rem 0;min-height:3rem;cursor:pointer;}
+  .ph .phopen .wh{flex:1 1 auto;min-width:0;display:block;}
   .ph .phmeta b{display:block;font-weight:700;overflow-wrap:anywhere;}
   .ph .phmeta span{display:block;color:var(--ink2);font-size:.78rem;margin-top:.1rem;overflow-wrap:anywhere;}
   .ph .phdel{flex:0 0 auto;min-height:2.4rem;border:1.5px solid var(--line);background:transparent;
@@ -472,6 +517,10 @@
   .vehline{border-top:1px dashed var(--line);padding:.55rem 0 .15rem;}
   .vehline:first-child{border-top:0;padding-top:.1rem;}
   .vehtop{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0;}
+  .vehopen{display:flex;align-items:center;gap:.4rem;width:100%;min-width:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:.3rem 0;min-height:3rem;cursor:pointer;}
+  .vehmain{flex:1 1 auto;min-width:0;display:block;}
+  .vehmain .vehno{display:block;}
+  .vehmain .vehmeta{display:block;}
   .vehno{min-width:0;font-family:Hahmlet,serif;font-size:1.1rem;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;}
   .vehmeta{font-size:.8rem;color:var(--ink2);line-height:1.45;margin-top:.1rem;overflow-wrap:anywhere;}
   .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;}
@@ -497,10 +546,34 @@
   .vf .field label{font-size:.76rem;}
   #vlogList>.vf:first-child{margin-top:0;}
 </style>
+</head>
 <script>
 /* 보기용 사본: 피클 앱 '우리집 오늘'의 저장값을 이 브라우저로 옮겨 둔 것 */
 (function(){
-  var SEED = {"bn:ui:big": "-1", "bn:bd2:khs": "{\"t\":\"며느리 생일\",\"lunar\":false,\"m\":4,\"d\":20}", "bn:bd2:mom": "{\"t\": \"어머니 생신\", \"lunar\": true, \"m\": 5, \"d\": 27}", "bn:bd2:nmj": "{\"t\": \"가족 생일 A\", \"lunar\": true, \"m\": 2, \"d\": 3}", "bn:bd2:nmk": "{\"t\": \"가족 생일 B\", \"lunar\": true, \"m\": 11, \"d\": 9}", "bn:meal:am": "된장찌개", "bn:bd2:anniv": "{\"t\":\"결혼기념일\",\"lunar\":false,\"m\":10,\"d\":23}", "bn:hidden_ids": "[\"birth:hyeonjeong\",\"birth:yongsuk\",\"birth:jaemin\",\"birth:miyang\",\"birth:jeongim\",\"birth:minseon\",\"birth:yeongi\",\"birth:ansuk\"]", "bn:ov:fm:12:0": "{\"t\":\"마늘 · 양파 보온 확인\",\"sub\":\"12/16(수) 내일 추위 대비 · 짚·부직포 들뜬 데·구멍 확인\"}", "bn:ov:fm:12:2": "{\"t\":\"농기계 월동 정비\",\"sub\":\"12/16(수) 내일 경운기 수리 예정\",\"d\":\"2026-12-16\"}", "bn:veh:paeton": "{\"no\":\"12가****\",\"model\":\"폭스바겐 페이톤\",\"insp\":\"2027-12-20\",\"ins\":\"\",\"km\":\"\",\"memo\":\"\",\"ord\":2}", "bn:veh:tiguan": "{\"no\":\"34나****\",\"model\":\"폭스바겐 티구안 2.0 TDI\",\"insp\":\"2028-10-27\",\"ins\":\"\",\"km\":\"304038\",\"memo\":\"\",\"ord\":1}", "bn:ov:d:med-am": "{\"t\":\"아침 약\",\"sub\":\"식후 30분 알약1개\"}", "bn:ov:d:med-noon": "{\"t\":\"점심 약\",\"sub\":\"식후 30분 알약2개\"}", "bn:vlog:insp7980": "{\"veh\":\"veh:tiguan\",\"vno\":\"34나****\",\"d\":\"2026-10-22\",\"cat\":\"tax\",\"t\":\"정기검사 · 기능종합 진단서\",\"amt\":\"\",\"km\":\"304038\",\"memo\":\"다음 정기검사 2028-10-27\"}", "bn:ev:1765800000001": "{\"t\": \"할머니 제사\", \"d\": \"2027-05-31\", \"cat\": \"rite\", \"note\": \"음력 4월 26일 · 해마다 양력이 달라져요\"}", "bn:ev:1765800000002": "{\"t\": \"할아버지 제사\", \"d\": \"2027-08-14\", \"cat\": \"rite\", \"note\": \"음력 7월 13일 · 해마다 양력이 달라져요\"}", "bn:ev:1765800000003": "{\"t\":\"농협 노래교실\",\"cat\":\"today\",\"wd\":4,\"tm\":\"09:00\",\"tm2\":\"09:20\",\"note\":\"매주 목요일 · 9시 출발, 9시 20분 시작\"}", "bn:ev:1765800000004": "{\"t\": \"어머니 치과\", \"d\": \"2026-12-19\", \"tm\": \"10:00\", \"cat\": \"health\", \"note\": \"동두천 · 오전 10시\"}", "bn:ov:mc:cultivator": "{\"t\":\"경운기 점검\",\"sub\":\"12/16(수) 내일 수리 예정\"}", "bn:shop:1797265661869": "삼겹살 과일", "bn:ck:shop:1797265661869": "1"};
+  var SEED = {
+  "bn:ui:big": "1",
+  "bn:bd2:khs": "{\"t\":\"며느리 생일\",\"lunar\":false,\"m\":4,\"d\":20}",
+  "bn:bd2:mom": "{\"t\": \"어머니 생신\", \"lunar\": true, \"m\": 5, \"d\": 27}",
+  "bn:bd2:nmj": "{\"t\": \"가족 A 생일\", \"lunar\": true, \"m\": 2, \"d\": 3}",
+  "bn:bd2:nmk": "{\"t\": \"가족 B 생일\", \"lunar\": true, \"m\": 11, \"d\": 9}",
+  "bn:meal:am": "된장찌개",
+  "bn:bd2:anniv": "{\"t\":\"결혼기념일\",\"lunar\":false,\"m\":10,\"d\":23}",
+  "bn:hidden_ids": "[\"birth:hyeonjeong\", \"birth:yongsuk\", \"birth:jaemin\", \"birth:miyang\", \"birth:jeongim\", \"birth:minseon\", \"birth:yeongi\", \"birth:ansuk\", \"birth:gihun\"]",
+  "bn:ov:fm:12:0": "{\"t\":\"마늘 · 양파 보온 확인\",\"sub\":\"12/16(수) 내일 추위 대비 · 짚·부직포 들뜬 데·구멍 확인\"}",
+  "bn:ov:fm:12:2": "{\"t\":\"농기계 월동 정비\",\"sub\":\"12/16(수) 내일 경운기 수리 예정\",\"d\":\"2026-12-16\"}",
+  "bn:veh:paeton": "{\"no\":\"12가****\",\"model\":\"폭스바겐 페이톤\",\"insp\":\"2027-12-20\",\"ins\":\"\",\"km\":\"\",\"memo\":\"\",\"ord\":2}",
+  "bn:veh:tiguan": "{\"no\":\"34나****\",\"model\":\"폭스바겐 티구안 2.0 TDI\",\"insp\":\"2028-10-27\",\"ins\":\"\",\"km\":\"304038\",\"memo\":\"\",\"ord\":1}",
+  "bn:ov:d:med-am": "{\"t\":\"아침 약\",\"sub\":\"식후 30분 알약1개\"}",
+  "bn:ov:d:med-noon": "{\"t\":\"점심 약\",\"sub\":\"식후 30분 알약2개\"}",
+  "bn:vlog:insp7980": "{\"veh\":\"veh:tiguan\",\"vno\":\"34나****\",\"d\":\"2026-10-22\",\"cat\":\"tax\",\"t\":\"정기검사 · 기능종합 진단서\",\"amt\":\"\",\"km\":\"304038\",\"memo\":\"다음 정기검사 2028-10-27\"}",
+  "bn:ev:1765800000001": "{\"t\": \"할머니 제사\", \"d\": \"2027-05-31\", \"cat\": \"rite\", \"note\": \"음력 4월 26일 · 해마다 양력이 달라져요\"}",
+  "bn:ev:1765800000002": "{\"t\": \"할아버지 제사\", \"d\": \"2027-08-14\", \"cat\": \"rite\", \"note\": \"음력 7월 13일 · 해마다 양력이 달라져요\"}",
+  "bn:ev:1765800000003": "{\"t\":\"농협 노래교실\",\"cat\":\"today\",\"wd\":4,\"tm\":\"09:00\",\"tm2\":\"09:20\",\"note\":\"매주 목요일 · 9시 출발, 9시 20분 시작\"}",
+  "bn:ev:1765800000004": "{\"t\": \"어머니 치과\", \"d\": \"2026-12-19\", \"tm\": \"10:00\", \"cat\": \"health\", \"note\": \"동두천 · 오전 10시\"}",
+  "bn:ov:mc:cultivator": "{\"t\":\"경운기 점검\",\"sub\":\"12/16(수) 내일 수리 예정\"}",
+  "bn:shop:1797265661869": "삼겹살 과일",
+  "bn:ck:shop:1797265661869": "1"
+  };
   try{
     for (var k in SEED){
       if (!Object.prototype.hasOwnProperty.call(SEED, k)) continue;
@@ -509,7 +582,6 @@
   }catch(e){}
 })();
 </script>
-</head>
 <body>
 <div class="app">
 
@@ -545,19 +617,26 @@
   </div>
   </div>
 
-  <main>
   <div class="snapnote" id="snapNote" role="note">
-    <b>보기용 사본</b> · 2026년 12월 15일 오전 기준으로 올린 화면입니다.<br>
+    <b>보기용 사본</b> · 2026년 12월 15일 낮 기준으로 올린 화면입니다.<br>
     여기서 고친 내용은 저장되지 않고, 피클 앱의 <b>우리집 오늘</b>에는 반영되지 않습니다.
     <br><span class="snapnote-sub">‘말로 시키기’·사진 올리기·항목 추가는 피클 앱에서 하세요.</span>
     <button type="button" class="snapnote-x" id="snapNoteX" aria-label="안내 닫기">✕</button>
   </div>
 
+  <main>
 
     <div id="searchPanel" hidden></div>
 
     <!-- ============ 오늘 ============ -->
     <section class="tab on" id="tab-today">
+      <div class="todaycard" aria-label="오늘 날짜">
+        <span class="tlbl">오늘</span>
+        <span class="tsol" id="heroSol">오늘</span>
+        <span class="tlun"><i>음력</i><b id="heroLun"></b></span>
+        <span class="thd" id="heroHd" hidden></span>
+      </div>
+
       <div class="card">
         <h2>가까운 일정 <button type="button" class="h2add" data-add='{"k":"new-ev","cat":"today","title":"일정 추가"}'>＋ 추가</button></h2>
         <p class="muted" id="ddayHint" style="margin:0 0 .35rem">오늘부터 1년 치 일정입니다. 위아래로 넘겨 보세요.</p>
@@ -928,7 +1007,8 @@
     <div style="width:100%;max-width:520px;background:var(--paper2);border-radius:1.1rem 1.1rem 0 0;padding:.9rem .9rem calc(.9rem + env(safe-area-inset-bottom));border-top:3px solid var(--mug)">
       <h3 style="font-family:Hahmlet,serif;margin:0 0 .5rem;font-size:1.05rem" id="photoViewTitle">고지서</h3>
       <img id="photoViewImg" alt="고지서 사진" style="width:100%;max-height:62vh;object-fit:contain;border-radius:.6rem;background:var(--paper3)">
-      <button class="btn" id="photoViewClose" style="margin-top:.6rem">닫기</button>
+      <button class="btn del-x" id="photoViewDel" style="margin-top:.6rem">이 사진 지우기</button>
+      <button class="btn" id="photoViewClose" style="margin-top:.5rem">닫기</button>
     </div>
   </div>
 
@@ -1004,7 +1084,7 @@
       <div class="muted" id="itMsg" style="min-height:1.2em"></div>
       <div class="btnrow">
         <a class="btn-mic" href="prompt:우리집 오늘 항목을 말로 수정·삭제할게요">말로 시키기</a>
-        <button type="submit" class="btn solid" style="flex:2 1 8rem">저장</button>
+        <button type="submit" class="btn solid" id="itSave" style="flex:2 1 8rem">저장</button>
         <button type="button" class="btn del-x" id="itDelete" style="flex:1 1 5rem">삭제</button>
         <button type="button" class="btn" id="itClose" style="flex:1 1 4.5rem">닫기</button>
       </div>
@@ -1375,6 +1455,11 @@
     if (!L) return "";
     return "음 " + (L.leap ? "윤" : "") + L.m + "." + L.d;
   }
+  /* '음력 11월 7일' — 좁은 날짜 칸 밖에서는 이렇게 풀어 씁니다 */
+  function lunarPhrase(dateStr){
+    var t = lunarKo(dateStr);
+    return t ? "음력 " + t : "";
+  }
   function lmTag(dateStr){
     var t = lmText(dateStr);
     return t ? '<i class="lm">' + esc(t) + '</i>' : "";
@@ -1639,8 +1724,8 @@
       else store.del("ov:" + id);
     }
   }
-  function editAttr(o){ return ' data-edit="' + esc(JSON.stringify(o)) + '"'; }
-  function editBtn(o){ return '<button type="button" class="editbtn"' + editAttr(o) + '>수정</button>'; }
+  function openAttr(o){ return o ? ' data-open="' + esc(JSON.stringify(o)) + '"' : ""; }
+  function chev(){ return '<span class="chev" aria-hidden="true">›</span>'; }
   /* 이 카드에 직접 더한 항목(li:<group>:<id>) */
   function liMap(g){
     return store.keys("li:" + g + ":").sort().map(function(k){
@@ -1656,7 +1741,7 @@
   }
   function dateLine(dateStr){
     if (!dateStr || !parseYMD(dateStr)) return "";
-    var lm = lmText(dateStr);
+    var lm = lunarPhrase(dateStr);
     return mdLabel(dateStr) + "(" + dowLabel(dateStr) + ")" + (lm ? " · " + lm : "");
   }
   function chkRow(key, label, sub, pressed, eid, dateStr){
@@ -1666,13 +1751,14 @@
     var whenTxt = dateLine(shownD);
     /* 메모가 이미 같은 날짜로 시작하면 날짜줄을 또 붙이지 않습니다 */
     if (whenTxt && shownS && String(shownS).indexOf(mdLabel(shownD) + "(" + dowLabel(shownD) + ")") === 0) whenTxt = "";
-    var inner = '<button type="button" class="chk" data-key="' + esc(key) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' +
-      '<span class="box">✓</span><span class="txt">' + esc(shownT) +
+    var cfg = eid ? { k: "list", id: eid, t: shownT, s: shownS || "", d: shownD } : null;
+    var box = '<button type="button" class="chkbox" data-key="' + esc(key) + '" aria-pressed="' + (pressed ? "true" : "false") + '" aria-label="' + esc(shownT) + ' 했어요 표시"><span class="box">✓</span></button>';
+    var body = '<button type="button" class="chkbody"' + openAttr(cfg) + '>' +
+      '<span class="txt">' + esc(shownT) +
       (shownS ? '<span class="sub">' + esc(shownS) + '</span>' : '') +
-      (whenTxt ? '<span class="sub when">' + esc(whenTxt) + '</span>' : '') + '</span></button>';
-    if (!eid) return '<div class="chkrow">' + inner + '</div>';
-    return '<div class="chkrow">' + inner +
-      editBtn({ k: "list", id: eid, t: shownT, s: shownS || "", d: shownD }) + '</div>';
+      (whenTxt ? '<span class="sub when">' + esc(whenTxt) + '</span>' : '') + '</span>' +
+      (cfg ? chev() : '') + '</button>';
+    return '<div class="chkrow' + (pressed ? " on" : "") + '">' + box + body + '</div>';
   }
   function num(v){ var n = Number(String(v || "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; }
   function won(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
@@ -1722,14 +1808,27 @@
   });
   applyBig(store.get("ui:big"));
 
-  /* ---------- 헤더 날짜 ---------- */
+  /* ---------- 헤더 날짜 + 오늘 탭 맨 위 큰 날짜 ---------- */
+  /* '11월 6일' — 음력은 크게 읽히도록 '월·일'로 적습니다 */
+  function lunarKo(dateStr){
+    var L = lunarOf(dateStr);
+    if (!L) return "";
+    return (L.leap ? "윤" : "") + L.m + "월 " + L.d + "일";
+  }
   (function(){
-    var d = new Date();
-    var m = d.getMonth() + 1, day = d.getDate();
+    var d = new Date(), s = ymd(d);
     var dow = ["일","월","화","수","목","금","토"][d.getDay()];
-    var lt = lmText(ymd(d));
-    document.getElementById("headerDate").innerHTML = m + "월 " + day + "일 " + dow + "요일" +
-      (lt ? '<span class="hdrlm">' + lt + '</span>' : "");
+    var sol = (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + dow + "요일";
+    var lun = lunarKo(s);
+    var hd = holidayName(s);
+    var hdr = document.getElementById("headerDate");
+    if (hdr) hdr.innerHTML = sol + (lun ? '<span class="hdrlm">음력 ' + esc(lun) + '</span>' : "");
+    var hSol = document.getElementById("heroSol");
+    if (hSol) hSol.textContent = sol;
+    var hLun = document.getElementById("heroLun");
+    if (hLun) hLun.textContent = lun || "음력 날짜 없음";
+    var hHd = document.getElementById("heroHd");
+    if (hHd && hd){ hHd.textContent = hd; hHd.hidden = false; }
   })();
 
   /* ---------- 일정 모으기 ---------- */
@@ -1848,12 +1947,17 @@
     }
     return o;
   }
-  function evEditBtn(e){
+  function evOpenAttr(e){
     var o = evEditCfg(e);
     if (!o) return "";
-    return '<div class="rowbtns">' +
-      (e.delOnly ? "" : '<button type="button" class="editbtn block"' + editAttr(o) + '>수정</button>') +
-      '<button type="button" class="delbtn block" data-del="' + esc(e.eid) + '" data-delname="' + esc(e.t) + '">삭제</button></div>';
+    if (e.delOnly){ o.delOnly = true; if (e.d) o.d = e.d; }
+    return openAttr(o);
+  }
+  /* 일정·생일 한 줄의 글 부분 — 누르면 그 항목 상세(고치기·지우기)로 */
+  function evBody(e, inner){
+    var can = !!evEditCfg(e);
+    return '<button type="button" class="what evbody"' + evOpenAttr(e) + '>' +
+      '<span class="wh">' + inner + '</span>' + (can ? chev() : '') + '</button>';
   }
   /* 받침에 따라 '을/를' */
   function eulJosa(name){
@@ -1901,6 +2005,15 @@
       showToast("차를 지웠습니다. 그 차의 내역은 ‘전체’에 남았습니다.", function(){ if (bakV) store.set(id, bakV); renderAll(); });
       return;
     }
+    /* 고지서 사진 */
+    if (id.indexOf("photo:") === 0){
+      var bakP = store.get(id);
+      store.del(id);
+      PHOTOK = "";
+      renderPhotos();
+      showToast("고지서 사진을 지웠습니다.", function(){ if (bakP) store.set(id, bakP); renderPhotos(); });
+      return;
+    }
     if (id === "bd:mom"){
       var momBak = store.get("bd:mom");
       store.del("bd:mom");
@@ -1940,7 +2053,7 @@
     if (hint) hint.textContent = "오늘부터 1년 · " + list.length + "개. 위아래로 넘겨 보세요.";
     el.innerHTML = list.map(function(x){
       return '<div class="ev"><div class="when' + whenCls(x.e.d) + '"><b>' + mdLabel(x.e.d) + '</b><i>' + dowLabel(x.e.d) + '요일</i>' + lmTag(x.e.d) + hdTag(x.e.d) + '</div>' +
-        '<div class="what">' + esc(x.e.t) + evSubHtml(x.e, true) + evEditBtn(x.e) + '</div>' +
+        evBody(x.e, esc(x.e.t) + evSubHtml(x.e, true)) +
         '<div class="' + ddClass(x.n) + '">' + ddText(x.n) + '</div></div>';
     }).join("");
   }
@@ -1984,8 +2097,7 @@
     return '<div class="riteblk">' +
       '<div class="ev" style="border-bottom:0;padding-bottom:.1rem"><div class="when' + whenCls(rd) + '"><b>' + mdLabel(rd) + '</b><i>' +
       (n !== null && n >= 0 ? ddText(n) : dowLabel(rd)) + '</i>' + lmTag(rd) + hdTag(rd) + '</div>' +
-      '<div class="what"><b>' + esc(rt) + '</b>' + (rn ? '<small>' + esc(rn) + '</small>' : '') +
-      evEditBtn({ eid: rid, t: rt, note: rn, d: rd }) + '</div></div>' +
+      evBody({ eid: rid, t: rt, note: rn, d: rd }, '<b>' + esc(rt) + '</b>' + (rn ? '<small>' + esc(rn) + '</small>' : '')) + '</div>' +
       prep + '</div>';
   }
   /* 제사·시제 한 줄 — ＋ 추가로 적은 일정 (할머니·할아버지 제사 등 · 시각·반복 포함) */
@@ -1994,7 +2106,7 @@
     return '<div class="riteblk">' +
       '<div class="ev" style="border-bottom:0;padding-bottom:.1rem"><div class="when' + whenCls(e.d) + '"><b>' + mdLabel(e.d) + '</b><i>' +
       (n !== null && n >= 0 ? ddText(n) : dowLabel(e.d)) + '</i>' + lmTag(e.d) + hdTag(e.d) + '</div>' +
-      '<div class="what"><b>' + esc(e.t) + '</b>' + evSubHtml(e, true) + evEditBtn(e) + '</div></div></div>';
+      evBody(e, '<b>' + esc(e.t) + '</b>' + evSubHtml(e, true)) + '</div></div>';
   }
   function renderRites(){
     /* 기본 목록과 ‘＋ 추가’로 적은 제사·시제를 한 카드에 날짜순으로 모읍니다 */
@@ -2045,8 +2157,8 @@
   }
   function birthRow(x){
     return '<div class="ev"><div class="when' + whenCls(x.d) + '"><b>' + mdLabel(x.d) + '</b><i>' + dowLabel(x.d) + '</i>' + lmTag(x.d) + hdTag(x.d) + '</div>' +
-      '<div class="what">' + esc(x.b.t) + (x.b.note ? '<small>' + esc(x.b.note) + '</small>' : '') +
-      evEditBtn({ eid: x.hid, birth: true, bd2: x.bd2, t: x.b.t, note: x.b.note, delOnly: x.delOnly }) + '</div>' +
+      evBody({ eid: x.hid, birth: true, bd2: x.bd2, t: x.b.t, note: x.b.note, delOnly: x.delOnly, d: x.d },
+        esc(x.b.t) + (x.b.note ? '<small>' + esc(x.b.note) + '</small>' : '')) +
       '<div class="' + ddClass(x.n) + '">' + ddText(x.n) + '</div></div>';
   }
 
@@ -2058,7 +2170,7 @@
     el.innerHTML = rows.length ? rows.map(function(e){
       var n = ddayFrom(e.d);
       return '<div class="ev"><div class="when' + whenCls(e.d) + '"><b>' + mdLabel(e.d) + '</b><i>' + dowLabel(e.d) + '</i>' + lmTag(e.d) + hdTag(e.d) + '</div>' +
-        '<div class="what">' + esc(e.t) + evSubHtml(e, false) + evEditBtn(e) + '</div><div class="' + ddClass(n) + '">' + ddText(n) + '</div></div>';
+        evBody(e, esc(e.t) + evSubHtml(e, false)) + '<div class="' + ddClass(n) + '">' + ddText(n) + '</div></div>';
     }).join("") : '<p class="muted">아직 적은 일정이 없습니다.</p>';
   }
 
@@ -2081,7 +2193,7 @@
     document.getElementById("healthEvents").innerHTML = hev.length ? hev.map(function(e){
       var n = ddayFrom(e.d);
       return '<div class="ev"><div class="when' + whenCls(e.d) + '"><b>' + mdLabel(e.d) + '</b><i>' + dowLabel(e.d) + '</i>' + lmTag(e.d) + hdTag(e.d) + '</div>' +
-        '<div class="what">' + esc(e.t) + evSubHtml(e, false) + evEditBtn(e) + '</div><div class="' + ddClass(n) + '">' + ddText(n) + '</div></div>';
+        evBody(e, esc(e.t) + evSubHtml(e, false)) + '<div class="' + ddClass(n) + '">' + ddText(n) + '</div></div>';
     }).join("") : '<p class="muted">적어 둔 예약이 없습니다.</p>';
     var memo = document.getElementById("medMemo");
     if (memo && !memo.value) memo.value = store.get("memo:med");
@@ -2153,12 +2265,12 @@
       var paid = store.get("bill:" + b.id + ":" + VIEW_MONTH + ":paid") === "1";
       var auto = store.get("bill:" + b.id + ":auto") === "1";
       var amt = store.get("bill:" + b.id + ":" + VIEW_MONTH + ":amt");
-      return '<div class="moneyrow">' +
-        '<div class="nm">' + esc(b.t) + '</div>' +
+      return '<div class="moneyrow hasamt">' +
+        '<button type="button" class="nm liopen"' + openAttr({ k: "list", id: b.eid, t: b.t, s: "" }) + '>' +
+          '<span class="nmtxt">' + esc(b.t) + '</span>' + chev() + '</button>' +
         '<input class="amt" type="number" inputmode="numeric" data-in="bill:' + b.id + ':' + VIEW_MONTH + ':amt" value="' + esc(amt) + '" placeholder="0">' +
         '<button class="auto" data-key="bill:' + b.id + ':auto" aria-pressed="' + (auto ? "true" : "false") + '">자동</button>' +
         '<button class="tick" data-key="bill:' + b.id + ':' + VIEW_MONTH + ':paid" aria-pressed="' + (paid ? "true" : "false") + '">✓</button>' +
-        editBtn({ k: "list", id: b.eid, t: b.t, s: "" }) +
         '</div>';
     }).join("") || '<p class="muted">공과금 항목이 없습니다. 위의 ＋ 추가로 넣으세요.</p>';
     updateBillSummary();
@@ -2254,9 +2366,9 @@
       var when = dateLine(o.d);
       return '<div class="cfrow"><div class="cfmain">' +
         '<span class="cftag ' + (isIn ? "in" : "out") + '">' + (isIn ? "수입" : "지출") + '</span>' +
+        '<button type="button" class="cfopen"' + openAttr({ k: "cf", id: k, t: o.t || "", s: o.memo || "", d: o.d || "", kind: isIn ? "in" : "out", amt: String(o.amt || "") }) + '>' +
         '<span class="cft">' + esc(o.t || "(이름 없음)") + '</span>' +
-        '<b class="' + (isIn ? "in" : "out") + '">' + (isIn ? "+" : "-") + esc(won(amt)) + '</b>' +
-        editBtn({ k: "cf", id: k, t: o.t || "", s: o.memo || "", d: o.d || "", kind: isIn ? "in" : "out", amt: String(o.amt || "") }) +
+        '<b class="' + (isIn ? "in" : "out") + '">' + (isIn ? "+" : "-") + esc(won(amt)) + '</b>' + chev() + '</button>' +
         '</div>' + ((when || o.memo) ? '<div class="cfsub">' + (when ? esc(when) : "") + (when && o.memo ? " · " : "") + esc(o.memo || "") + '</div>' : '') +
         '</div>';
     }).join("");
@@ -2281,9 +2393,9 @@
       var when = dateLine(o.d);
       return '<div class="cfrow"><div class="cfmain">' +
         '<span class="cftag ' + (isIn ? "in" : "out") + '">' + (isIn ? "받음" : "냄") + '</span>' +
+        '<button type="button" class="cfopen"' + openAttr({ k: "gj", id: k, t: o.t || "", s: o.memo || "", d: o.d || "", kind: isIn ? "in" : "out", amt: String(o.amt || "") }) + '>' +
         '<span class="cft">' + esc(o.t || "(이름 없음)") + '</span>' +
-        '<b class="' + (isIn ? "in" : "out") + '">' + esc(won(amt)) + '</b>' +
-        editBtn({ k: "gj", id: k, t: o.t || "", s: o.memo || "", d: o.d || "", kind: isIn ? "in" : "out", amt: String(o.amt || "") }) +
+        '<b class="' + (isIn ? "in" : "out") + '">' + esc(won(amt)) + '</b>' + chev() + '</button>' +
         '</div>' + ((when || o.memo) ? '<div class="cfsub">' + (when ? esc(when) : "") + (when && o.memo ? " · " : "") + esc(o.memo || "") + '</div>' : '') +
         '</div>';
     }).join("");
@@ -2314,9 +2426,10 @@
       var dial = String(x.num || "").replace(/[^0-9+]/g, "");
       return '<div class="chkrow telrow">' +
         '<a class="telcall" href="tel:' + esc(dial) + '" aria-label="' + esc(x.t || "전화") + ' 전화">전화</a>' +
-        '<span class="telwho"><b>' + esc(x.t || "(이름 없음)") + '</b>' +
-          '<span class="telnum">' + esc(x.base ? (x.note || x.num) : (x.num + (x.note ? " · " + x.note : ""))) + '</span></span>' +
-        (x.base ? "" : editBtn({ k: "tel", id: x.id, t: x.t, s: x.note, num: x.num })) +
+        '<button type="button" class="telwho"' + (x.base ? "" : openAttr({ k: "tel", id: x.id, t: x.t, s: x.note, num: x.num })) + '>' +
+          '<b>' + esc(x.t || "(이름 없음)") + '</b>' +
+          '<span class="telnum">' + esc(x.base ? (x.note || x.num) : (x.num + (x.note ? " · " + x.note : ""))) + '</span></button>' +
+        (x.base ? "" : chev()) +
         '</div>';
     }).join("");
   }
@@ -2342,14 +2455,14 @@
     var n = ddayFrom(dateStr);
     if (n === null || !dateStr){ el.innerHTML = ""; return; }
     var dt = parseYMD(dateStr);
-    var dayTxt = dateKo(dateStr) + "(" + dowLabel(dateStr) + ") · " + lmText(dateStr);
+    var dayTxt = dateKo(dateStr) + "(" + dowLabel(dateStr) + ") · " + lunarPhrase(dateStr);
     el.innerHTML = "<b>" + esc(label) + " " + esc(ddText(n)) + "</b>" +
       '<span class="dlm">' + esc(dayTxt) + '</span>' + (n < 0 ? " — 날짜를 새로 적어 주세요" : "");
   }
   function showLunarPreview(elId, dateVal){
     var el = document.getElementById(elId);
     if (!el) return;
-    var t = dateVal ? lmText(dateVal) : "";
+    var t = dateVal ? lunarPhrase(dateVal) : "";
     el.textContent = t ? "이날은 " + t + " 입니다." : "";
   }
 
@@ -2363,7 +2476,7 @@
     if (ael){
       ael.innerHTML = dks.length ? dks.map(function(k){
         var o = recGet(k), due = o.due || "", n = due ? ddayFrom(due) : null;
-        var info = due ? (dateKo(due) + "(" + dowLabel(due) + ") · " + lmText(due) +
+        var info = due ? (dateKo(due) + "(" + dowLabel(due) + ") · " + lunarPhrase(due) +
           (n !== null ? " · 만기 " + ddText(n) : "")) : "만기일을 적어 두면 D-Day로 세어 드려요";
         return '<div class="acct">' +
           '<div class="acctrow">' +
@@ -2449,12 +2562,12 @@
     el.innerHTML = keys.map(function(k){
       var o = {};
       try { o = JSON.parse(store.get(k, "{}")) || {}; } catch (e) {}
-      var lm = o.d ? lmText(o.d) : "";
+      var lm = o.d ? lunarPhrase(o.d) : "";
       var meta = o.d ? (dateKo(o.d) + "(" + dowLabel(o.d) + ")" + (lm ? " · " + lm : "")) : "날짜 없음";
       return '<div class="ph">' +
         '<img src="' + esc(o.src || "") + '" alt="' + esc(o.memo || "고지서") + '" data-phview="' + esc(k) + '">' +
-        '<div class="phmeta"><b>' + esc(o.memo || "고지서") + '</b><span>' + esc(meta) + '</span></div>' +
-        '<button class="phdel" data-phdel="' + esc(k) + '">지우기</button>' +
+        '<button type="button" class="phopen" data-phview="' + esc(k) + '">' +
+          '<span class="phmeta wh"><b>' + esc(o.memo || "고지서") + '</b><span>' + esc(meta) + '</span></span>' + chev() + '</button>' +
         '</div>';
     }).join("");
   }
@@ -2509,12 +2622,24 @@
     if (pd && !pd.value) pd.value = TODAY;
     var close = document.getElementById("photoViewClose");
     var view = document.getElementById("photoView");
-    if (close) close.addEventListener("click", function(){ view.hidden = true; });
-    if (view) view.addEventListener("click", function(e){ if (e.target === view) view.hidden = true; });
+    if (close) close.addEventListener("click", function(){ view.hidden = true; PHOTOK = ""; });
+    if (view) view.addEventListener("click", function(e){ if (e.target === view){ view.hidden = true; PHOTOK = ""; } });
+    var pdel = document.getElementById("photoViewDel");
+    if (pdel) pdel.addEventListener("click", function(){
+      if (!PHOTOK) return;
+      var k = PHOTOK;
+      var o = {};
+      try { o = JSON.parse(store.get(k, "{}")) || {}; } catch (e) {}
+      view.hidden = true;
+      PHOTOK = "";
+      askDelete(k, o.memo || "고지서 사진");
+    });
   })();
+  var PHOTOK = "";
   function openPhotoView(k){
     var o = {};
     try { o = JSON.parse(store.get(k, "{}")) || {}; } catch (e) {}
+    PHOTOK = String(k || "");
     document.getElementById("photoViewImg").src = o.src || "";
     document.getElementById("photoViewTitle").textContent = o.memo || "고지서";
     document.getElementById("photoView").hidden = false;
@@ -2615,10 +2740,10 @@
     el.innerHTML = keys.map(function(k){
       var done = store.get("ck:" + k) === "1";
       var v = store.get(k);
-      return '<div class="moneyrow"><div class="nm"' + (done ? ' style="text-decoration:line-through;color:var(--ink2)"' : "") + '>' +
-        esc(v) + '</div>' +
-        '<button class="tick" data-key="ck:' + k + '" aria-pressed="' + (done ? "true" : "false") + '">✓</button>' +
-        editBtn({ k: "shop", id: k, t: v, s: "" }) + '</div>';
+      return '<div class="moneyrow">' +
+        '<button type="button" class="nm liopen"' + openAttr({ k: "shop", id: k, t: v, s: "" }) + '>' +
+        '<span class="nmtxt"' + (done ? ' style="text-decoration:line-through;color:var(--ink2)"' : "") + '>' + esc(v) + '</span>' + chev() + '</button>' +
+        '<button class="tick" data-key="ck:' + k + '" aria-pressed="' + (done ? "true" : "false") + '">✓</button></div>';
     }).join("");
   }
   document.getElementById("shopAdd").addEventListener("click", function(){
@@ -2765,10 +2890,10 @@
         if (v.km != null) meta.push("최근 주행 " + kmText(v.km));
         if (v.memo) meta.push(v.memo);
         return '<div class="vehline">' +
-          '<div class="vehtop"><span class="vehno">' + esc(v.no) + '</span>' +
-            '<button type="button" class="editbtn" data-vedit="' + esc(v.key) + '">고치기</button></div>' +
-          '<div class="vehmeta">' + esc(meta.join(" · ")) + '</div>' +
-          (sel.length === 1 ? '<div class="rowbtns"><button type="button" class="delbtn block" data-del="' + esc(v.key) + '" data-delname="' + esc(v.no) + ' 차량">이 차 지우기</button></div>' : "") +
+          '<button type="button" class="vehopen" data-vedit="' + esc(v.key) + '">' +
+            '<span class="vehmain"><span class="vehno">' + esc(v.no) + '</span>' +
+            '<span class="vehmeta">' + esc(meta.join(" · ")) + '</span></span>' + chev() + '</button>' +
+          (sel.length === 1 ? '<button type="button" class="btn del-x" data-del="' + esc(v.key) + '" data-delname="' + esc(v.no) + ' 차량" style="min-height:2.7rem;font-size:.9rem;margin-top:.45rem">이 차 지우기</button>' : "") +
           '</div>';
       }).join("") : '<p class="muted">등록한 차가 없습니다. 위 ‘＋ 차량 추가’로 차량번호를 넣어 주세요.</p>';
     }
@@ -2985,7 +3110,7 @@
   function fullDateLine(d){
     if (!d || !parseYMD(d)) return "";
     var s = d + " (" + dowLabel(d) + ")";
-    var lm = lmText(d);
+    var lm = lunarPhrase(d);
     if (lm) s += " · " + lm;
     var hd = holidayName(d);
     if (hd) s += " · " + hd;
@@ -3415,6 +3540,14 @@
       if (cfg2) openItemSheet(cfg2);
       return;
     }
+    /* 목록 한 줄을 누를 때 — 그 항목 상세(고치기·지우기)를 엽니다 */
+    var ob = e.target.closest("[data-open]");
+    if (ob){
+      var cfgO = null;
+      try { cfgO = JSON.parse(ob.getAttribute("data-open")); } catch (err) { cfgO = null; }
+      if (cfgO) openItemSheet(cfgO);
+      return;
+    }
     /* 살림 두 갈래 · 차량관리 */
     var hsg = e.target.closest("[data-hseg]");
     if (hsg){ setHSeg(hsg.getAttribute("data-hseg")); window.scrollTo(0, 0); return; }
@@ -3494,6 +3627,8 @@
       var on = t.getAttribute("aria-pressed") === "true";
       if (on){ store.del(k); t.setAttribute("aria-pressed", "false"); }
       else { store.set(k, "1"); t.setAttribute("aria-pressed", "true"); }
+      var rowEl = t.closest(".chkrow");
+      if (rowEl && rowEl.classList) rowEl.classList.toggle("on", !on);
       if (k.indexOf("bill:") === 0) updateBillSummary();
       else if (k.indexOf("t:m") === 0) updateTreasurer();
       else if (k.indexOf("shop:") !== -1 || k.indexOf("ck:shop:") === 0) renderShop();
@@ -3542,7 +3677,7 @@
   function showDateHint(elId, dateVal, optional){
     var el = document.getElementById(elId);
     if (!el) return;
-    var t = dateVal ? lmText(dateVal) : "";
+    var t = dateVal ? lunarPhrase(dateVal) : "";
     if (t) el.textContent = "이날은 " + t + " 입니다." + (optional ? " 날짜 없이 저장해도 됩니다." : "");
     else el.textContent = optional ? "날짜 없이 저장해도 됩니다." : "";
   }
@@ -3576,7 +3711,8 @@
     EDIT = cfg;
     var k = cfg.k || "list";
     var isNew = !!cfg.isNew || String(k).indexOf("new-") === 0;
-    document.getElementById("itHead").textContent = cfg.title || (isNew ? "추가" : "수정");
+    var ro = !!cfg.delOnly;
+    document.getElementById("itHead").textContent = cfg.title || (isNew ? "추가" : (ro ? "항목 보기" : "고치기"));
     document.getElementById("itText").value = cfg.t || "";
     document.getElementById("itMemo").value = cfg.s || "";
     var ph = document.getElementById("itText");
@@ -3611,15 +3747,23 @@
     document.getElementById("itNum").value = cfg.num || "";
     document.getElementById("itLunar").value = cfg.lunar ? "l" : "s";
     document.getElementById("itDateLabel").textContent = optDate ? "날짜 (필요할 때만 선택)" : "날짜";
-    document.getElementById("itDateClear").hidden = !optDate;
+    document.getElementById("itDateClear").hidden = !optDate || ro;
+    if (ro) setField("itDateWrap", true);
     var dVal = isTel ? "" : (optDate ? (cfg.d || "") : (cfg.d || TODAY));
     document.getElementById("itDate").value = dVal;
+    document.getElementById("itDate").disabled = ro;
     showDateHint("itDateHint", dVal, optDate);
     var delBtn = document.getElementById("itDelete");
     delBtn.style.display = (isNew || !cfg.id) ? "none" : "";
-    itMsg(k === "birth" ? "이름과 메모를 고칠 수 있어요. 날짜를 바꾸려면 지우고 ＋ 추가로 새로 넣어 주세요." : "");
+    ph.readOnly = ro;
+    document.getElementById("itMemo").readOnly = ro;
+    var saveBtn = document.getElementById("itSave");
+    if (saveBtn) saveBtn.style.display = ro ? "none" : "";
+    itMsg(ro ? "날짜는 ‘어머니 생신’ 칸에서 바꿀 수 있어요. 여기서는 지우기만 할 수 있습니다."
+      : (k === "birth" ? "이름과 메모를 고칠 수 있어요. 날짜를 바꾸려면 지우고 ＋ 추가로 새로 넣어 주세요." : ""));
     itemSheet.hidden = false;
-    setTimeout(function(){ ph.focus(); }, 60);
+    /* 목록에서 열 때는 키보드가 올라와 화면을 가리지 않도록 초점을 두지 않습니다 */
+    if (isNew) setTimeout(function(){ try { ph.focus(); } catch (e) {} }, 60);
   }
 
   document.getElementById("itDate").addEventListener("change", function(){
@@ -3725,19 +3869,12 @@
 
   document.getElementById("itDelete").addEventListener("click", function(){
     if (!EDIT || !EDIT.id) return;
-    var id = String(EDIT.id), bak = store.get(id), wasRec = (id.indexOf("ev:") === 0 || id.indexOf("li:") === 0 || id.indexOf("bd2:") === 0 || id.indexOf("shop:") === 0 || id.indexOf("cf:") === 0 || id.indexOf("gj:") === 0 || id.indexOf("tel:") === 0);
+    var id = String(EDIT.id);
+    var nm = (document.getElementById("itText").value || EDIT.t || "").replace(/^\s+|\s+$/g, "");
     itemSheet.hidden = true;
     EDIT = null;
-    if (wasRec){
-      store.del(id);
-      if (id.indexOf("shop:") === 0) store.del("ck:" + id);
-      renderAll();
-      showToast("지웠습니다.", function(){ if (bak) store.set(id, bak); renderAll(); });
-    } else {
-      setHidden(id, true);
-      renderAll();
-      showToast("지웠습니다.", function(){ setHidden(id, false); renderAll(); });
-    }
+    /* 지우기는 한 번 더 묻는 창을 거칩니다 */
+    askDelete(id, nm);
   });
 
   /* ---------- 그리기 ---------- */
@@ -3770,11 +3907,10 @@
   go(lastTab);
 })();
 </script>
-
 <style>
   .snapnote{position:relative;margin:.7rem .9rem 0;padding:.7rem .8rem;border:1px solid var(--line);
     border-left:4px solid var(--gold);border-radius:.6rem;background:var(--paper2);color:var(--ink2);
-    font-size:.78rem;line-height:1.5;box-shadow:var(--shadow);}
+    font-size:.78rem;line-height:1.5;box-shadow:var(--shadow);word-break:keep-all;overflow-wrap:anywhere;}
   .snapnote b{color:var(--ink);}
   .snapnote-sub{color:var(--ink2);opacity:.9;}
   .snapnote-x{position:absolute;top:.35rem;right:.35rem;border:0;background:transparent;color:var(--ink2);
