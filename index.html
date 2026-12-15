@@ -413,11 +413,45 @@
   /* 제사·시제: 한 줄은 제목·날짜만, 준비 항목은 눌러서 펼침 */
   .riteblk{border-bottom:1px dashed var(--line);padding-bottom:.45rem;margin-bottom:.5rem;}
   .riteblk:last-child{border-bottom:0;padding-bottom:0;margin-bottom:0;}
-  .riteblk details.prep{border-top:0;margin-top:.15rem;padding-top:0;}
-  .riteblk details.prep summary{min-height:2.2rem;font-size:.85rem;font-weight:600;color:var(--ink2);}
-  .riteblk details.prep summary .op{color:var(--mug2);font-weight:700;margin-right:.25rem;}
-  .riteblk details.prep:not([open]) .whenOpen{display:none;}
-  .riteblk details.prep[open] .whenClosed{display:none;}
+  /* 항목의 세부 할 일 — 만든(들어 있는) 것이 있을 때만 목록 줄에 ＋ 가 붙고, 눌러서 펼칩니다 */
+  .stblk{display:block;}
+  .stblk > .chkrow{border-bottom:1px dashed var(--line);}
+  .stblk.open > .chkrow{border-bottom:0;}
+  .stblk:last-child > .chkrow{border-bottom:0;}
+  .sttog{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:.22rem;align-self:center;
+    margin-left:.2rem;min-width:2.15rem;min-height:2.15rem;padding:0 .45rem;cursor:pointer;
+    border:1.5px solid var(--mug);border-radius:999px;background:transparent;color:var(--mug2);
+    font-size:.92rem;font-weight:800;line-height:1;
+  }
+  .sttog[aria-expanded="true"]{background:var(--mug);border-color:var(--mug);color:var(--onmug);}
+  .sttog .sttog-n{font-size:.7rem;font-weight:800;opacity:.9;}
+  .stlist{
+    margin:.1rem 0 .3rem;padding:.15rem .4rem .15rem .2rem;border-bottom:1px dashed var(--line);
+    border-radius:.5rem;background:var(--paper3);
+  }
+  .stblk:last-child > .stlist{border-bottom:0;}
+  .riteblk > .stlist{border-bottom:0;}
+  .chkrow.st{border-bottom:1px dashed var(--line);}
+  .chkrow.st:last-child{border-bottom:0;}
+  .chkrow.st .chkbox{width:2.5rem;min-height:2.7rem;}
+  .chkrow.st .chkbox .box{width:1.35rem;height:1.35rem;border-width:2px;font-size:.85rem;}
+  .chkbody.sttxt{min-height:2.7rem;padding:.28rem 0;cursor:default;}
+  .chkrow.st .txt{font-size:.94rem;}
+  /* 상세 시트 안의 세부 할 일 관리 */
+  .itsub{margin:.15rem 0 .1rem;}
+  .stline{display:flex;align-items:center;gap:.15rem;border-bottom:1px dashed var(--line);}
+  .stline:last-child{border-bottom:0;}
+  .stline .chkbox{width:2.3rem;min-height:2.6rem;}
+  .stline .chkbox .box{width:1.3rem;height:1.3rem;border-width:2px;font-size:.82rem;}
+  .stline .stin{
+    flex:1 1 auto;min-width:0;border:0;background:transparent;color:inherit;font:inherit;
+    font-size:.95rem;padding:.45rem .1rem;min-height:2.6rem;
+  }
+  .stline .stin.done{color:var(--ink2);text-decoration:line-through;text-decoration-color:var(--line);}
+  .subadd{display:flex;gap:.35rem;align-items:center;margin-top:.4rem;}
+  .subadd input{flex:1 1 auto;min-width:0;}
+  .subadd .btn{flex:0 0 auto;white-space:nowrap;}
   .grid2{display:grid;gap:.6rem;}
   @media (min-width:760px){
     .app{max-width:760px;}
@@ -1080,6 +1114,15 @@
       <div class="field" id="itMemoWrap">
         <label for="itMemo">메모 (안 써도 됩니다)</label>
         <textarea id="itMemo" style="min-height:3.6rem" placeholder="예: 아침 약 먹고 가기"></textarea>
+      </div>
+      <div class="field" id="itSubWrap" hidden>
+        <label for="itSubNew">세부 할 일</label>
+        <div class="muted" id="itSubHint" style="margin:.1rem 0 .3rem"></div>
+        <div class="itsub" id="itSubList"></div>
+        <div class="subadd">
+          <input type="text" id="itSubNew" autocomplete="off" placeholder="예: 떡국떡 사기">
+          <button type="button" class="btn small" id="itSubAdd">＋ 할 일 만들기</button>
+        </div>
       </div>
       <div class="muted" id="itMsg" style="min-height:1.2em"></div>
       <div class="btnrow">
@@ -1758,7 +1801,11 @@
       (shownS ? '<span class="sub">' + esc(shownS) + '</span>' : '') +
       (whenTxt ? '<span class="sub when">' + esc(whenTxt) + '</span>' : '') + '</span>' +
       (cfg ? chev() : '') + '</button>';
-    return '<div class="chkrow' + (pressed ? " on" : "") + '">' + box + body + '</div>';
+    var tog = eid ? stToggle(eid) : "";
+    var row = '<div class="chkrow' + (pressed ? " on" : "") + '">' + box + body + tog + '</div>';
+    /* 세부 할 일이 있는 항목만 ＋ 단추와 펼친 목록을 가집니다 */
+    if (!tog) return row;
+    return '<div class="stblk' + (stOpen(eid) ? " open" : "") + '">' + row + stBlock(eid) + '</div>';
   }
   function num(v){ var n = Number(String(v || "").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : 0; }
   function won(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
@@ -2063,42 +2110,111 @@
     renderMine("todayMine", "today");
   }
 
-  /* 준비 항목을 펼쳐 둔 상태 (이 기기에서만 기억) */
-  function prepOpen(rid){
+  /* ---------- 세부 할 일 (항목 안에서 만들고, 목록 줄의 ＋ 로 펼쳐 보는 작은 목록) ---------- */
+  /* 펼쳐 둔 상태 (이 기기에서만 기억) */
+  function stOpen(eid){
     try {
-      var a = JSON.parse(sessionStorage.getItem("bn:prepopen") || "[]");
-      return Array.isArray(a) ? a.indexOf(rid) >= 0 : false;
+      var a = JSON.parse(sessionStorage.getItem("bn:stopen") || "[]");
+      return Array.isArray(a) ? a.indexOf(String(eid)) >= 0 : false;
     } catch (e) { return false; }
   }
-  function setPrepOpen(rid, on){
+  function setStOpen(eid, on){
     try {
-      var a = JSON.parse(sessionStorage.getItem("bn:prepopen") || "[]");
+      var a = JSON.parse(sessionStorage.getItem("bn:stopen") || "[]");
       if (!Array.isArray(a)) a = [];
-      var i = a.indexOf(rid);
-      if (on && i < 0) a.push(rid);
+      var i = a.indexOf(String(eid));
+      if (on && i < 0) a.push(String(eid));
       if (!on && i >= 0) a.splice(i, 1);
-      sessionStorage.setItem("bn:prepopen", JSON.stringify(a));
+      sessionStorage.setItem("bn:stopen", JSON.stringify(a));
     } catch (e) {}
   }
-  /* 제사·시제 한 줄 — 기본으로 넣어 둔 날 (준비 항목은 눌러서 펼침) */
+  /* 기본으로 들어 있던 준비물 (제사·시제) — 사용자가 지우면 숨김으로 남습니다 */
+  function stBuiltin(eid){
+    var m = /^rite:([^:]+)$/.exec(String(eid || ""));
+    if (!m) return [];
+    var rid = m[1];
+    for (var i = 0; i < RITES.length; i++){
+      if (RITES[i].id !== rid) continue;
+      var out = [];
+      (RITES[i].items || []).forEach(function(txt, j){
+        var pid = "ri:" + rid + ":" + j;
+        if (isHidden(pid)) return;
+        out.push({ k: "ck:prep:" + rid + ":" + j, sid: pid, t: ovTxt(pid, txt), builtin: true });
+      });
+      return out;
+    }
+    return [];
+  }
+  /* 이 항목 안에서 직접 만든 할 일 (하나마다 저장 키가 따로입니다) */
+  function stMine(eid){
+    if (!eid) return [];
+    return store.keys("st:" + eid + ":").sort().map(function(k){
+      return { k: "ck:" + k, sid: k, t: store.get(k, ""), builtin: false };
+    }).filter(function(x){ return x.t !== ""; });
+  }
+  function stList(eid){ return stBuiltin(eid).concat(stMine(eid)); }
+  function stAdd(eid, text){
+    text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    if (!eid || !text) return "";
+    var ex = stList(eid);
+    for (var i = 0; i < ex.length; i++) if (ex[i].t === text) return ex[i].k;
+    var k = "st:" + eid + ":" + Date.now();
+    while (store.get(k) !== "") k += "0";
+    store.set(k, text);
+    return k;
+  }
+  function stDel(sid, builtin){
+    if (!sid) return;
+    if (builtin){
+      setHidden(sid, true);
+      renderAll();
+      showToast("할 일을 지웠습니다.", function(){ setHidden(sid, false); renderAll(); });
+      return;
+    }
+    var bak = store.get(sid);
+    store.del(sid); store.del("ck:" + sid);
+    renderAll();
+    showToast("할 일을 지웠습니다.", function(){ if (bak !== "") store.set(sid, bak); renderAll(); });
+  }
+  function stSetText(sid, builtin, text){
+    if (builtin) ovSave(sid, { t: text });
+    else store.set(sid, text);
+  }
+  /* 목록 줄 끝의 ＋ 단추 — 세부 할 일이 1개라도 있을 때만 나옵니다 */
+  function stToggle(eid){
+    var n = stList(eid).length;
+    if (!n) return "";
+    var open = stOpen(eid);
+    return '<button type="button" class="sttog" data-st="' + esc(eid) + '" aria-expanded="' + (open ? "true" : "false") +
+      '" aria-label="세부 할 일 ' + n + '개 ' + (open ? "접기" : "펼치기") + '">' +
+      '<span class="sttog-op">' + (open ? "−" : "＋") + '</span><span class="sttog-n">' + n + '</span></button>';
+  }
+  function stRows(eid){
+    return stList(eid).map(function(x){
+      var on = store.get(x.k) === "1";
+      return '<div class="chkrow st' + (on ? " on" : "") + '">' +
+        '<button type="button" class="chkbox" data-stck="' + esc(x.k) + '" aria-pressed="' + (on ? "true" : "false") +
+        '" aria-label="' + esc(x.t) + ' 했어요 표시"><span class="box">✓</span></button>' +
+        '<span class="chkbody sttxt"><span class="txt">' + esc(x.t) + '</span></span></div>';
+    }).join("");
+  }
+  /* 펼친 목록 — 접혀 있으면 빈 글자 */
+  function stBlock(eid){
+    var n = stList(eid).length;
+    if (!n || !stOpen(eid)) return "";
+    return '<div class="stlist" data-stlist="' + esc(eid) + '">' + stRows(eid) + '</div>';
+  }
+  /* 제사·시제 한 줄 — 기본으로 넣어 둔 날 (준비물은 ＋ 로 펼침) */
   function riteBlock(r){
     var rid = "rite:" + r.id;
     var rt = ovTxt(rid, r.t), rd = ovDate(rid, r.d), rn = ovSub(rid, r.note);
     var n = ddayFrom(rd);
-    var items = [];
-    r.items.forEach(function(txt, i){
-      if (isHidden("ri:" + r.id + ":" + i)) return;
-      var k = "ck:prep:" + r.id + ":" + i;
-      items.push(chkRow(k, txt, "", store.get(k) === "1", "ri:" + r.id + ":" + i));
-    });
-    var prep = items.length ? '<details class="prep" data-prep="' + esc(rid) + '"' + (prepOpen(rid) ? " open" : "") + '>' +
-      '<summary><span class="whenClosed"><span class="op">＋</span>준비 · 할 일 열기 (' + items.length + ')</span>' +
-      '<span class="whenOpen"><span class="op">−</span>준비 · 할 일 접기</span></summary>' + items.join("") + '</details>' : "";
     return '<div class="riteblk">' +
       '<div class="ev" style="border-bottom:0;padding-bottom:.1rem"><div class="when' + whenCls(rd) + '"><b>' + mdLabel(rd) + '</b><i>' +
       (n !== null && n >= 0 ? ddText(n) : dowLabel(rd)) + '</i>' + lmTag(rd) + hdTag(rd) + '</div>' +
-      evBody({ eid: rid, t: rt, note: rn, d: rd }, '<b>' + esc(rt) + '</b>' + (rn ? '<small>' + esc(rn) + '</small>' : '')) + '</div>' +
-      prep + '</div>';
+      evBody({ eid: rid, t: rt, note: rn, d: rd }, '<b>' + esc(rt) + '</b>' + (rn ? '<small>' + esc(rn) + '</small>' : '')) +
+      stToggle(rid) + '</div>' +
+      stBlock(rid) + '</div>';
   }
   /* 제사·시제 한 줄 — ＋ 추가로 적은 일정 (할머니·할아버지 제사 등 · 시각·반복 포함) */
   function riteMineBlock(e){
@@ -3583,10 +3699,32 @@
     if (vsave){ vlogSave(vsave.closest("[data-vform]")); return; }
     var vclose = e.target.closest("[data-vclose]");
     if (vclose){ VOPEN = ""; VNEW = false; renderCarMgmt(); return; }
-    var sm = e.target.closest("summary");
-    if (sm && sm.parentNode && sm.parentNode.getAttribute && sm.parentNode.getAttribute("data-prep")){
-      var pd = sm.parentNode, prid = pd.getAttribute("data-prep");
-      setTimeout(function(){ try { setPrepOpen(prid, !!pd.open); } catch (err) {} }, 0);
+    /* 목록 줄의 ＋ — 그 항목의 세부 할 일을 펼치거나 접습니다 */
+    var stg = e.target.closest("[data-st]");
+    if (stg){
+      var sti = stg.getAttribute("data-st");
+      setStOpen(sti, !stOpen(sti));
+      renderAll();
+      return;
+    }
+    /* 세부 할 일의 체크 — 화면의 그 줄만 바꿉니다 */
+    var stc = e.target.closest("[data-stck]");
+    if (stc){
+      var sck = stc.getAttribute("data-stck");
+      var son = store.get(sck) === "1";
+      store.set(sck, son ? "" : "1");
+      stc.setAttribute("aria-pressed", son ? "false" : "true");
+      var prow = stc.closest ? stc.closest(".chkrow") : null;
+      if (prow) prow.classList.toggle("on", !son);
+      var sinp = prow ? prow.querySelector("[data-sube]") : null;
+      if (sinp) sinp.classList.toggle("done", !son);
+      return;
+    }
+    /* 상세 시트에서 세부 할 일 지우기 */
+    var std = e.target.closest("[data-stdel]");
+    if (std){
+      stDel(std.getAttribute("data-stdel"), std.getAttribute("data-sbb") === "1");
+      if (SUBEID) renderSubSheet();
       return;
     }
     var db = e.target.closest("[data-del]");
@@ -3653,6 +3791,20 @@
     if (key.indexOf("car:") === 0) renderCar();
     if (key === "bd:mom"){ showLunarPreview("momLunar", el.value); renderRites(); }
   });
+  /* 상세 시트의 세부 할 일 이름 고치기 */
+  document.addEventListener("change", function(e){
+    var el = e.target.closest ? e.target.closest("[data-sube]") : null;
+    if (!el) return;
+    var sid = el.getAttribute("data-sube"), bi = el.getAttribute("data-sbb") === "1";
+    var t = el.value.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var old = el.defaultValue || (bi ? "" : store.get(sid, ""));
+    if (!t){ el.value = el.defaultValue || ""; itMsg("할 일 이름은 비워 둘 수 없습니다."); return; }
+    if (t === old) return;
+    stSetText(sid, bi, t);
+    itMsg("할 일 이름을 고쳤습니다.");
+    renderSubSheet();
+    renderAll();
+  });
   function restoreInputs(){
     var els = document.querySelectorAll("[data-in]");
     for (var i = 0; i < els.length; i++){
@@ -3704,6 +3856,48 @@
     var tt = evTimeText({ tm: document.getElementById("itTm").value, tm2: document.getElementById("itTm2").value });
     hint.textContent = "다음 일정은 " + dateKo(nd) + "(" + DOW_KO[wd] + "요일)입니다." + (tt ? " " + tt : "");
   }
+  var SUBEID = "";
+  /* 상세 시트의 ‘세부 할 일’ 칸 — 이 항목에 만들어진 할 일을 보여 주고 더하고 지웁니다 */
+  function stSheetAllowed(cfg, k, ro){
+    if (ro || !cfg || !cfg.id) return false;
+    if (k === "list") return true;
+    if (k === "ev" && String(cfg.id).indexOf("rite:") === 0) return true;
+    return false;
+  }
+  function renderSubSheet(){
+    var wrap = document.getElementById("itSubWrap");
+    if (!wrap) return;
+    var box = document.getElementById("itSubList");
+    if (!SUBEID){ wrap.hidden = true; if (box) box.innerHTML = ""; return; }
+    wrap.hidden = false;
+    var subs = stList(SUBEID);
+    if (box) box.innerHTML = subs.length ? subs.map(function(x){
+      var on = store.get(x.k) === "1";
+      return '<div class="stline">' +
+        '<button type="button" class="chkbox" data-stck="' + esc(x.k) + '" aria-pressed="' + (on ? "true" : "false") +
+        '" aria-label="' + esc(x.t) + ' 했어요 표시"><span class="box">✓</span></button>' +
+        '<input class="stin' + (on ? " done" : "") + '" type="text" data-sube="' + esc(x.sid) + '" data-sbb="' + (x.builtin ? "1" : "0") +
+        '" value="' + esc(x.t) + '" aria-label="세부 할 일 이름">' +
+        '<button type="button" class="xdel" data-stdel="' + esc(x.sid) + '" data-sbb="' + (x.builtin ? "1" : "0") +
+        '" aria-label="' + esc(x.t) + ' 지우기">✕</button></div>';
+    }).join("") : '<div class="muted" style="margin:.1rem 0 .25rem">아직 없습니다.</div>';
+    var hint = document.getElementById("itSubHint");
+    if (hint) hint.textContent = subs.length
+      ? "목록 줄의 ＋ 를 누르면 이 할 일들이 펼쳐집니다. 여기서 더하거나 지울 수 있어요."
+      : "여기에 할 일을 만들어 두면 이 항목 줄에 ＋ 단추가 생겨 바로 펼쳐 볼 수 있어요.";
+  }
+  function addSubFromSheet(){
+    var inp = document.getElementById("itSubNew");
+    if (!inp || !SUBEID) return;
+    var t = inp.value.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (!t){ itMsg("만들 할 일을 적어 주세요."); try { inp.focus(); } catch (e) {} return; }
+    var had = stList(SUBEID).length;
+    stAdd(SUBEID, t);
+    inp.value = "";
+    itMsg(stList(SUBEID).length > had ? "‘" + t + "’ 할 일을 만들었습니다." : "‘" + t + "’ 는 이미 있는 할 일입니다.");
+    renderSubSheet();
+    renderAll();          /* 목록 줄에 ＋ 단추가 바로 생기도록 */
+  }
   function openItemSheet(cfg){
     cfg = cfg || {};
     if (cfg.gv === "fm") cfg.g = "fm" + curMonth;
@@ -3734,6 +3928,11 @@
     document.getElementById("itTm2").value = isEv ? (cfg.tm2 || "") : "";
     syncRepeatFields();
     setField("itMemoWrap", k !== "shop");
+    /* 이 항목의 세부 할 일 — 만들어 둔 것이 있을 때만 목록 줄에 ＋ 가 나옵니다 */
+    SUBEID = stSheetAllowed(cfg, k, ro) ? String(cfg.id) : "";
+    var subNew = document.getElementById("itSubNew");
+    if (subNew) subNew.value = "";
+    renderSubSheet();
     setField("itKindWrap", isCf || isGj);
     setField("itAmtWrap", isCf || isGj);
     setField("itNumWrap", isTel);
@@ -3778,7 +3977,15 @@
     showDateHint("itDateHint", "", isOptDate(EDIT));
     itMsg("날짜를 비웠습니다. 저장하면 날짜 없이 저장됩니다.");
   });
-  document.getElementById("itClose").addEventListener("click", function(){ itemSheet.hidden = true; EDIT = null; });
+  document.getElementById("itClose").addEventListener("click", function(){ itemSheet.hidden = true; EDIT = null; SUBEID = ""; });
+  (function(){
+    var addBtn = document.getElementById("itSubAdd");
+    if (addBtn) addBtn.addEventListener("click", function(e){ e.preventDefault(); addSubFromSheet(); });
+    var newInp = document.getElementById("itSubNew");
+    if (newInp) newInp.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.keyCode === 13){ e.preventDefault(); addSubFromSheet(); }
+    });
+  })();
   itemSheet.addEventListener("click", function(e){ if (e.target === itemSheet){ itemSheet.hidden = true; EDIT = null; } });
 
   /* 삭제 확인 창의 [삭제]·[취소] */
