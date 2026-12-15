@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>위너스 트래커</title>
+<style>
+:root{
+  --paper:#f6f3ea; --paper2:#fffdf7; --ink:#16202a; --ink2:#5c6773; --line:#e0d9c8;
+  --up:#d0202f; --down:#2557c9; --flat:#6b7480; --gold:#a8791f;
+  --search-bg:#fdf0cd; --search-line:#c99a3c; --search-ink:#4d3a0c;
+  --add:#1f6e5a; --add-ink:#fffdf7; --add-soft:#e7f3ee;
+  --shadow:0 1px 0 rgba(0,0,0,.03), 0 8px 24px -18px rgba(20,30,40,.5);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#11161b; --paper2:#182028; --ink:#e9e5da; --ink2:#93a0ac; --line:#26313a;
+    --up:#ff6b74; --down:#6f9bff; --flat:#8b97a3; --gold:#e0b45c;
+    --search-bg:#2c2413; --search-line:#a5843a; --search-ink:#f2e2b4;
+    --add:#3aa88a; --add-ink:#08120f; --add-soft:#16281f;
+    --shadow:0 1px 0 rgba(255,255,255,.02), 0 10px 30px -20px #000;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;
+  font-size:15px; line-height:1.45;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:0 auto;padding:0 14px}
+html[data-wide] .wrap{max-width:980px}
+
+header.top{position:relative;z-index:30;background:var(--paper);padding:calc(8px + env(safe-area-inset-top)) 0 6px}
+.brandline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.brandline h1{display:flex;align-items:center;gap:9px;font-size:25px;margin:0;letter-spacing:-.6px;font-weight:900;line-height:1.1;min-width:0;white-space:nowrap;flex:0 0 auto}
+.brandline .logo{width:38px;height:38px;flex:0 0 auto;object-fit:contain;border-radius:10px;background:transparent}
+@media (max-width:380px){.brandline h1{font-size:22px}.brandline .logo{width:32px;height:32px}}
+.brandline .sub{font-size:11.5px;color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brandline .ghost{margin-left:auto;flex:0 0 auto}
+@media (max-width:460px){.brandline .sub{display:none}}
+.rulebar{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--paper2)}
+.seg button{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:11.5px;font-weight:700;padding:5px 9px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.ghost{border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font:inherit;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer}
+
+/* ── 기간 조회 (전체 / 월별 / 기간 설정) ── */
+.periodbar{display:flex;align-items:center;gap:7px;margin-top:8px;min-width:0}
+.periodbar .pl{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--ink2);text-transform:uppercase}
+.pscroll{display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;padding:1px 0}
+.pscroll::-webkit-scrollbar{display:none}
+.pin{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.pchip{flex:0 0 auto;border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font:inherit;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pchip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--paper)}
+.pchip.mono{font-family:"JetBrains Mono",monospace;letter-spacing:-.2px}
+.pdates{display:flex;align-items:center;gap:3px;flex:0 0 auto}
+.pdates input{width:112px;font:inherit;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;padding:3px 5px;border:1px solid var(--gold);border-radius:8px;background:var(--paper2);color:var(--ink)}
+.pdates .sep{font-size:10px;color:var(--ink2)}
+.pdates[hidden]{display:none}
+
+.summary{margin-top:8px;background:var(--paper2);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px 12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.summary::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 27px,rgba(120,120,120,.045) 27px 28px)}
+.sum-label{font-size:11px;letter-spacing:.14em;color:var(--ink2);font-weight:700;text-transform:uppercase}
+.sum-main{display:flex;align-items:flex-end;gap:10px;margin-top:2px;flex-wrap:wrap}
+.sum-main .won{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-1px}
+.sum-main .pct{font-size:15px;font-weight:700;padding-bottom:4px}
+.split{display:flex;gap:13px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2);flex-wrap:wrap}
+.split b{color:var(--ink);font-weight:700}
+.bars{margin-top:11px;display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--line)}
+.bars i{display:block;height:100%}
+.bars i.w{background:var(--up)} .bars i.h{background:var(--flat)} .bars i.l{background:var(--down)}
+.mini{display:flex;gap:11px;margin-top:7px;font-size:11.5px;color:var(--ink2);flex-wrap:wrap}
+.mini .dot{display:inline-block;width:6px;height:6px;border-radius:2px;margin-right:4px;vertical-align:1px}
+
+.tabs{display:flex;gap:6px;margin:10px 0 0;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font:inherit;font-size:13px;font-weight:700;padding:8px 13px;border-radius:11px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tab .n{font-family:"JetBrains Mono",monospace;font-size:11px;opacity:.7;margin-left:4px}
+.filters{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid transparent;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--line);background:var(--paper2);color:var(--ink)}
+
+.searchbox{position:relative;margin-top:9px}
+.searchbox input{width:100%;font:inherit;font-size:14.5px;font-weight:600;padding:12px 36px;border:1.5px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.searchbox input::placeholder{color:var(--search-ink);opacity:.62;font-weight:600}
+.searchbox input:focus{outline:2px solid var(--search-line);outline-offset:1px;background:var(--search-bg)}
+.searchbox .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--search-line);font-size:15px;font-weight:800}
+.searchbox .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--search-ink);font-size:16px;cursor:pointer;display:none}
+
+.addrow{display:flex;gap:7px;margin-top:8px}
+.addbtn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--add);border-radius:12px;background:var(--add);color:var(--add-ink);font:inherit;font-size:14px;font-weight:800;padding:11px 12px;cursor:pointer;box-shadow:0 6px 16px -12px rgba(0,0,0,.6)}
+.addbtn:active{transform:translateY(1px)}
+.voicebtn{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1.5px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);font:inherit;font-size:13px;font-weight:800;padding:11px 12px;text-decoration:none;white-space:nowrap}
+.mini-edit{margin-top:5px;border:1px solid var(--add);border-radius:9px;background:var(--add-soft);color:var(--add);font:inherit;font-size:11.5px;font-weight:800;padding:4px 9px;cursor:pointer}
+.voice-note{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12px;color:var(--ink2)}
+.voice-note a{color:var(--add);font-weight:800;text-decoration:none;border-bottom:1px dashed currentColor}
+.ghost.export{border-color:var(--add);background:var(--add-soft);color:var(--add);font-weight:800}
+.exlist{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.exlist .exrow{display:flex;gap:6px;align-items:stretch}
+.exlist button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper2);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;padding:11px 12px;border-radius:11px;cursor:pointer}
+.exlist button .n{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink2);font-weight:600}
+.exlist button.hl{border-color:var(--add);background:var(--add-soft);color:var(--add)}
+.exlist button.cp{flex:0 0 auto;width:auto;border-color:var(--search-line);background:var(--search-bg);color:var(--search-ink);padding:11px 10px;font-size:14px}
+.copybtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:9px;border:1.5px solid var(--search-line);border-radius:12px;background:var(--search-bg);color:var(--search-ink);font:inherit;font-size:13.5px;font-weight:800;padding:11px 12px;cursor:pointer}
+#copyText{display:block;width:100%;margin-top:6px;font:inherit;font-size:12.5px;line-height:1.55;border:1px solid var(--search-line);border-radius:10px;background:var(--search-bg);color:var(--search-ink);padding:10px;-webkit-user-select:text;user-select:text;white-space:pre;overflow:auto}
+
+.daygroup{margin-top:18px}
+.dayhead{display:flex;align-items:center;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);padding:7px 2px;border-bottom:1px solid var(--line)}
+.dayhead .d{font-size:12.5px;font-weight:800;letter-spacing:-.2px}
+.dayhead .w{font-size:11.5px;color:var(--ink2)}
+.dayhead .sum{margin-left:auto;font-size:12px;font-weight:700}
+.card{margin-top:8px;background:var(--paper2);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card.edited{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.card-head{display:flex;gap:10px;padding:12px 13px;cursor:pointer;align-items:flex-start}
+.card-head:active{background:rgba(120,120,120,.06)}
+.card-l{min-width:0;flex:1}
+.line1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hhmm{font-size:11.5px;color:var(--ink2);font-weight:700}
+.tag{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:5px;border:1px solid var(--line);color:var(--ink2);background:var(--paper);white-space:nowrap}
+.tag.room-종가반{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tag.mine{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.star{color:var(--gold);font-weight:900;font-size:13px;line-height:1}
+.nm{font-size:16px;font-weight:800;letter-spacing:-.35px;margin:3px 0 0}
+.nm .code{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink2);font-weight:500;letter-spacing:0}
+.sub1{font-size:12px;color:var(--ink2);margin-top:2px}
+.sub1 b{color:var(--ink);font-weight:700}
+.stages-row{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.pip{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;border:1px solid var(--line);color:var(--ink2);background:var(--paper);white-space:nowrap}
+.pip.hit{border-color:color-mix(in srgb,var(--up) 45%,transparent);color:var(--up);background:color-mix(in srgb,var(--up) 8%,transparent)}
+.pip.amb{border-style:dashed}
+.card-r{text-align:right;flex:0 0 auto;min-width:94px}
+.stamp{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border:1.6px solid currentColor;border-radius:5px;transform:rotate(-3deg);opacity:.92}
+.stamp.s-win{color:var(--up)} .stamp.s-hold{color:var(--flat)}
+.stamp.s-part{color:var(--gold)} .stamp.s-stop{color:var(--down)}
+.pnl{margin-top:6px;font-size:15px;font-weight:800;letter-spacing:-.4px}
+.pct2{font-size:11.5px;font-weight:700;color:var(--ink2)}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+
+.detail{display:none;border-top:1px dashed var(--line);padding:12px 13px 14px;background:color-mix(in srgb,var(--paper) 45%,var(--paper2))}
+.card.open .detail{display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-weight:700;color:var(--ink2);font-size:11px;letter-spacing:.04em;padding:0 0 5px}
+.tbl td{padding:4px 0;border-top:1px solid var(--line);vertical-align:top}
+.tbl td.r{text-align:right;font-family:"JetBrains Mono",monospace}
+.q{font-size:12.5px;color:var(--ink2);margin-top:10px;border-left:2px solid var(--line);padding-left:9px;line-height:1.5}
+.q b{color:var(--ink);font-weight:700}
+.acts{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper2);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.warn{color:var(--down)}
+.empty{margin-top:26px;text-align:center;color:var(--ink2);font-size:13.5px;padding:28px 18px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--paper2);line-height:1.65}
+.empty b{color:var(--ink);display:block;font-size:15px;margin-bottom:6px}
+
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-size:14px;font-weight:800;padding:13px 18px;cursor:pointer;box-shadow:0 10px 26px -10px rgba(0,0,0,.55)}
+
+.scrim{position:fixed;inset:0;background:rgba(10,14,18,.5);z-index:50;display:none;backdrop-filter:blur(2px)}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--paper2);border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:none;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.sheet.on{display:block}
+@media(min-width:760px){.sheet{left:50%;right:auto;transform:translateX(-50%);width:640px;border-radius:20px;bottom:18px;max-height:86vh}}
+.sheet h2{font-size:16px;margin:2px 0 12px;letter-spacing:-.3px}
+.grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 10px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:14px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.field textarea{min-height:60px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.hint{font-size:11.5px;color:var(--ink2);margin-top:5px;line-height:1.5}
+.legend{font-size:12.5px;color:var(--ink2);line-height:1.65}
+.legend h3{font-size:12.5px;color:var(--ink);margin:14px 0 5px;font-weight:800}
+.legend ul{margin:0;padding-left:17px}
+.legend p{margin:0 0 8px}
+.need{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:7px;line-height:1.5}
+
+/* ── 글자 크기 2단계 ── */
+html[data-fs="large"] body{font-size:17px}
+html[data-fs="large"] .brandline h1{font-size:27px}
+html[data-fs="large"] .brandline .logo{width:42px;height:42px}
+html[data-fs="large"] .sum-main .won{font-size:37px}
+html[data-fs="large"] .sum-main .pct{font-size:17px}
+html[data-fs="large"] .sum-label{font-size:12px}
+html[data-fs="large"] .split{font-size:14px}
+html[data-fs="large"] .mini{font-size:13px}
+html[data-fs="large"] .dayhead .d{font-size:14.5px}
+html[data-fs="large"] .dayhead .w{font-size:13px}
+html[data-fs="large"] .dayhead .sum{font-size:13.5px}
+html[data-fs="large"] .nm{font-size:18.5px}
+html[data-fs="large"] .nm .code{font-size:12px}
+html[data-fs="large"] .sub1{font-size:13.5px}
+html[data-fs="large"] .tag{font-size:11.5px}
+html[data-fs="large"] .pip{font-size:12px}
+html[data-fs="large"] .pnl{font-size:17.5px}
+html[data-fs="large"] .pct2{font-size:13px}
+html[data-fs="large"] .stamp{font-size:12px}
+html[data-fs="large"] .q{font-size:14px}
+html[data-fs="large"] .hint{font-size:12.5px}
+html[data-fs="large"] .legend{font-size:14px}
+html[data-fs="large"] .tbl th,html[data-fs="large"] .tbl td{font-size:13px}
+html[data-fs="large"] .tab{font-size:14px}
+html[data-fs="large"] .chip{font-size:13.5px}
+html[data-fs="large"] .ghost{font-size:13px}
+html[data-fs="large"] .seg button{font-size:13px}
+html[data-fs="large"] .pchip{font-size:12.5px}
+html[data-fs="large"] .periodbar .pl{font-size:11px}
+html[data-fs="large"] .pdates input{font-size:12px}
+html[data-fs="large"] .pdates .sep{font-size:11px}
+html[data-fs="large"] .searchbox input{font-size:16px}
+html[data-fs="large"] .addbtn{font-size:15.5px}
+html[data-fs="large"] .voicebtn{font-size:14px}
+html[data-fs="large"] .exlist button{font-size:14.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brandline">
+      <h1><img class="logo" src="data:image/png;base64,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" alt="위너스TV">위너스 트래커</h1>
+      <span class="sub" id="periodSub">2026.12 · 리딩 기준</span>
+      <button class="ghost" id="openLegend">산정 기준·확인 필요</button>
+    </div>
+    <div class="rulebar">
+      <div class="seg" id="ruleSeg">
+        <button data-rule="0.025">기본 익절 +2.5%</button>
+        <button data-rule="0.03">+3.0%</button>
+      </div>
+      <div class="seg" id="fsSeg" title="글자 크기">
+        <button data-fs="normal">가</button>
+        <button data-fs="large">가+</button>
+      </div>
+      <div class="seg" id="basisSeg">
+        <button data-basis="fixed">100만원 기준</button>
+        <button data-basis="real">실매수 500만</button>
+      </div>
+      <button class="ghost export" id="openExport">📤 내보내기</button>
+    </div>
+
+    <div class="periodbar">
+      <span class="pl">기간</span>
+      <div class="pscroll" id="periodScroll">
+        <div class="pin" id="periodChips"></div>
+        <span class="pdates" id="pDates" hidden>
+          <input type="date" id="pFrom" aria-label="시작일"><span class="sep">~</span><input type="date" id="pTo" aria-label="종료일">
+        </span>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="sum-label" id="sumLabel">누적 수익 · 종목당 100만 원</div>
+      <div class="sum-main">
+        <div class="won mono" id="sumWon">–</div>
+        <div class="pct mono" id="sumPct">–</div>
+      </div>
+      <div class="split">
+        <span>실현 <b class="mono" id="sumReal">–</b></span>
+        <span>평가 <b class="mono" id="sumHold">–</b></span>
+        <span>승률 <b class="mono" id="sumWin">–</b></span>
+      </div>
+      <div class="bars" id="bars"><i class="w" style="width:0"></i><i class="h" style="width:100%"></i><i class="l" style="width:0"></i></div>
+      <div class="mini">
+        <span><i class="dot" style="background:var(--up)"></i>익절 <b class="mono" id="cWin">0</b></span>
+        <span><i class="dot" style="background:var(--flat)"></i>홀딩 <b class="mono" id="cHold">0</b></span>
+        <span><i class="dot" style="background:var(--down)"></i>손절 <b class="mono" id="cLose">0</b></span>
+        <span style="margin-left:auto" id="cAll">0건</span>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="filters" id="filters"></div>
+    <div class="searchbox">
+      <span class="ico">⌕</span>
+      <input id="q" type="search" inputmode="search" placeholder="종목·코드·날짜·메모 검색" autocomplete="off">
+      <button class="clr" id="qClr" aria-label="지우기">✕</button>
+    </div>
+    <div class="addrow">
+      <button class="addbtn" id="addTop">＋ 추천주 추가</button>
+      <a class="voicebtn" href="prompt:위너스 리딩방 트래커에 종목 추가할게요: ">🎤 말로 추가</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap"><div id="list"></div></main>
+
+<div class="scrim" id="scrim"></div>
+
+<section class="sheet" id="editSheet" aria-modal="true">
+  <div class="grab"></div>
+  <h2 id="editTitle">추천주 추가</h2>
+  <div class="grid2">
+    <div class="field"><label>방</label><select id="f_room"><option>종가반</option><option>방송반</option><option>시가반</option><option>검색식반</option></select></div>
+    <div class="field"><label>구분</label><select id="f_kind"><option>추천주</option><option>단타</option><option>매집주</option><option>자동매매</option></select></div>
+  </div>
+  <div class="grid3">
+    <div class="field"><label>추천일</label><input id="f_date" placeholder="12/16" inputmode="numeric"></div>
+    <div class="field"><label>시간</label><input id="f_time" placeholder="19:50" inputmode="numeric"></div>
+    <div class="field"><label>매수가</label><input id="f_buy" placeholder="0" inputmode="numeric"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>종목명</label><input id="f_name" placeholder="종목명"></div>
+    <div class="field"><label>종목코드</label><input id="f_code" placeholder="예: 000660" inputmode="numeric"></div>
+  </div>
+  <div class="grid3">
+    <div class="field"><label>1차 매도가</label><input id="f_t1" placeholder="-" inputmode="numeric"></div>
+    <div class="field"><label>2차 매도가</label><input id="f_t2" placeholder="-" inputmode="numeric"></div>
+    <div class="field"><label>3차 매도가</label><input id="f_t3" placeholder="-" inputmode="numeric"></div>
+  </div>
+  <div class="grid3">
+    <div class="field"><label>익절 기준(%)</label><input id="f_tp" placeholder="비우면 위 기본값" inputmode="decimal"></div>
+    <div class="field"><label>손절 기준(%)</label><input id="f_sl" placeholder="예: 8" inputmode="decimal"></div>
+    <div class="field"><label>종가청산</label><select id="f_dayclose"><option value="0">안 함</option><option value="1">미달 시 종가청산</option></select></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>손절가</label><input id="f_stop" placeholder="-" inputmode="numeric"></div>
+    <div class="field"><label>상태</label>
+      <select id="f_status">
+        <option value="auto">자동(리딩 기준)</option>
+        <option value="홀딩">홀딩</option>
+        <option value="부분익절">부분익절</option>
+        <option value="익절">익절</option>
+        <option value="손절">손절</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>실매수금액(원)</label><input id="f_amount" placeholder="1000000" inputmode="numeric"></div>
+    <div class="field"><label>수익률 직접입력(%)</label><input id="f_rate" placeholder="예: 3.2 / 손실 -1.5" inputmode="decimal"></div>
+  </div>
+  <div class="field"><label>메모</label><textarea id="f_note" placeholder="실제 체결·매도·특이사항"></textarea></div>
+  <div class="hint">비워 두면 리딩 기준 그대로 계산합니다. 매도가 3개 → 비중 50/30/20, 모두 비면 기본 익절 기준(+2.5%/+3.0%). <b>수익률을 적으면 그 값이 우선</b>이고, 수익금은 실매수금액(없으면 100만 원)으로 계산합니다.</div>
+  <div class="hint" style="margin-top:8px">검색식반(자동매매)은 <b>익절 기준(%)</b>만 적으면 그 %에 전량 익절, <b>손절 기준(%)</b>은 기본 −8.0%(검색식반은 −10.0%), <b>종가청산</b>을 켜면 익절·손절 미달 시 그날 종가로 정리합니다. 하루 2종목이 기본이지만 여기서 더 추가해도 됩니다.</div>
+  <div class="voice-note">말로 하려면 → <a href="prompt:위너스 리딩방 트래커 종목 수정할게요: ">🎤 말로 수정</a> (입력창에서 말해 보내면 바로 반영됩니다)</div>
+  <div class="acts" style="margin-top:14px">
+    <button class="btn primary" id="saveEdit">저장</button>
+    <button class="btn" id="cancelEdit">취소</button>
+    <button class="btn warn" id="resetEntry" style="margin-left:auto;display:none">리딩 기본값</button>
+    <button class="btn warn" id="delEntry" style="display:none">삭제</button>
+  </div>
+</section>
+
+<section class="sheet" id="exportSheet" aria-modal="true">
+  <div class="grab"></div>
+  <h2 id="exportTitle">내보내기 (CSV)</h2>
+  <div class="hint">지금 고른 기간·구분(방·상태·검색어) 그대로 저장하거나, 아래에서 하나를 고르세요. 엑셀·한셀에서 바로 열리도록 <b>UTF-8 BOM</b>으로 저장하고, 내가 고친 항목·실매수금액·수익률도 그대로 들어갑니다.</div>
+  <button class="copybtn" id="copyView">📋 카톡용 텍스트 복사 (지금 보는 그대로)</button>
+  <div class="exlist" id="exList"></div>
+  <div id="copyWrap" style="display:none;margin-top:12px">
+    <div class="hint">아래 글을 <b>길게 눌러 전체 선택 → 복사</b> 하거나 <b>전체 선택</b> 버튼을 누른 뒤 복사하세요. 카톡에 그대로 붙여넣으면 됩니다.</div>
+    <textarea id="copyText" readonly rows="9"></textarea>
+    <div class="acts"><button class="btn" id="selectAll">전체 선택</button><button class="btn primary" id="copyAgain">복사</button></div>
+  </div>
+  <div class="acts" style="margin-top:14px"><button class="btn" id="closeExport">닫기</button></div>
+</section>
+
+<section class="sheet" id="legendSheet" aria-modal="true">
+  <div class="grab"></div>
+  <h2>산정 기준</h2>
+  <div class="legend" id="legendBody"></div>
+  <h3>확인이 필요한 날짜·항목</h3>
+  <div id="needList"></div>
+  <div class="acts" style="margin-top:16px"><button class="btn" id="closeLegend">닫기</button></div>
+</section>
+
+<script>
+const DATA = {"entries":[{"id":"j01","room":"종가반","kind":"추천주","date":"12/01","time":"19:54","name":"비나텍","code":"126340","buy":122100,"targets":[],"weights":[],"stop":null,"evidence":"\"종가반 12월1일 추천주 비나텍\" 121,800 → 주문취소 후 122,100원 매수 / 12/2 08:17 \"비나텍 싸그리 다 매도합니다\"","note":"당일 매도가 공지를 못 적었다고 12/2 아침에 정정 공지(익절 매도). 매도 체결가는 12/2 시가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/02","time":"08:17","price":128600,"verdict":"익절","tag":"리딩자 전량 매도 공지","priceSrc":"시가"},"dayClose":false,"tp":"","sl":""},{"id":"j02","room":"종가반","kind":"추천주","date":"12/02","time":"20:00","name":"SK하이닉스","code":"000660","buy":1265000,"targets":[1285000,1305000,1328000],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"12월 2일 종가추천주 : SK하이닉스 매수가 1,265,000원 매수완료 / 1차 1,285,000·2차 1,305,000·3차 1,328,000\" · 12/3 09:24 \"SK하이닉스 2차넘었습니다\" · 12/3 11:14 \"종가 3차까지도갔습니다 대성공\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/03","time":"11:14","price":1328000,"verdict":"익절","tag":"3차 도달 공지(3차까지 갔습니다)","priceSrc":"3차가"},"dayClose":false,"tp":"","sl":""},{"id":"j03","room":"종가반","kind":"추천주","date":"12/02","time":"20:00","name":"성호전자","code":"043260","buy":22700,"targets":[23900,24800,25700],"weights":[0.5,0.3,0.2],"stop":21000,"evidence":"\"성호전자 22,700원 매수완료 / 1차 23,900·2차 24,800·3차 25,700 / 손절가 21,000원\" · 12/3 11:14 \"거의 본전인데 하루이틀 더봐야\" · 12/8 09:02 \"성호전자는 20,000원 이탈되었습니다 정리하겠습니다\"","note":"공지 손절가(21,000원)보다 늦게, 20,000원 이탈 시점에 정리. 실제 손실이 손절가보다 큼.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/08","time":"09:02","price":20000,"verdict":"손절","tag":"리딩자 정리 공지(20,000원 이탈)","priceSrc":"공지가"},"dayClose":false,"tp":"","sl":""},{"id":"j04","room":"종가반","kind":"추천주","date":"12/03","time":"19:57","name":"SK하이닉스","code":"000660","buy":1332000,"targets":[1360000,1374000,1388000],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"12월3일 종가추천 SK하이닉스 지금부터 사세요\" · \"매수가 1,332,000원 매수완료 / 1차 1,360,000·2차 1,374,000·3차 1,388,000\"","note":"12/4 07:31 \"미리 축하드립니다\"만 있고 1·2·3차 도달·매도 공지는 없음 → 시세로 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j05","room":"종가반","kind":"추천주","date":"12/04","time":"19:55","name":"SK하이닉스","code":"000660","buy":1268000,"targets":[1298000,1315000,1323000],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"1) SK하이닉스만 1,268,000원에 매수걸기\" · \"매수가 1,268,000원 매수완료 / 1차 1,298,000·2차 1,315,000·3차 1,323,000\"","note":"매도 공지 없음 → 1차(1,298,000원) 도달 후 2차 미도달, 12/11 종가가 1차 가격을 이탈해 잔여 정리(공지 규칙)로 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j06","room":"종가반","kind":"추천주","date":"12/07","time":"19:53","name":"한컴위드","code":"054920","buy":7630,"targets":[7840,7950,8100],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"상따 하도록 하겠습니다 한컴위드 지금부터 매수\" · \"매수가 7,630원 매수완료 / 1차 7,840·2차 7,950·3차 8,100\" · 12/9 09:13 \"한컴위드 바로 성공했습니다\"","note":"12/8 \"하루정도 있어봐야\" → 이후 매도 공지 없음. 시세로 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j07","room":"종가반","kind":"추천주","date":"12/08","time":"19:55","name":"에이엘로봇","code":"471800","buy":17380,"targets":[17950,18500,19300],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"12월8일 종가추천주 에이엘로봇\" · \"매수가 17,380원 / 1차 17,950·2차 18,500·3차 19,300\" · 12/9 09:39 \"에이엘로봇 완전 성공 오케이?\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/09","time":"09:39","price":19300,"verdict":"익절","tag":"성공 공지","priceSrc":"3차가"},"dayClose":false,"tp":"","sl":""},{"id":"j08","room":"종가반","kind":"추천주","date":"12/09","time":"19:58","name":"에이엘로봇","code":"471800","buy":20550,"targets":[21500,22300,23000],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"12월9일 종가추천주 에이엘로봇\" · \"매수가 20,550원 / 1차 21,500·2차 22,300·3차 23,000\" · 12/9 20:27 투자경고종목 지정 공지 · 12/10 09:03 \"에이엘로봇 매도\"","note":"1차(21,500원) 미도달 상태에서 투자경고 지정 → 다음날 시가 매도 공지.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/10","time":"09:03","price":20500,"verdict":"손절","tag":"리딩자 전량 매도 공지","priceSrc":"시가"},"dayClose":false,"tp":"","sl":""},{"id":"j09","room":"종가반","kind":"추천주","date":"12/10","time":"19:57","name":"한라캐스트","code":"125490","buy":15060,"targets":[15600,16100,17000],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"12월10일 종가추천주 한라캐스트\" · \"매수가 15,060원 / 1차 15,600·2차 16,100·3차 17,000\" · 12/11 10:24 \"한라캐스트 성공하였습니다\"","note":"1차만 도달 후 2차 미도달 → 공지된 \"1차 가격 이탈 시 잔여 정리\" 규칙 적용.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j10","room":"종가반","kind":"추천주","date":"12/11","time":"19:54","name":"엔키화이트햇","code":"0091L0","buy":55100,"targets":[57800,59000,62000],"weights":[0.5,0.3,0.2],"stop":47000,"evidence":"\"12월11일 종가추천주 엔키화이트햇\" · \"매수가 55,100원 / 1차 57,800·2차 59,000·3차 62,000 / 손절가 47,000원\"","note":"신규종목이라 손절가를 함께 공지.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j11","room":"종가반","kind":"추천주","date":"12/15","time":"19:51","name":"엔키화이트햇","code":"0091L0","buy":73800,"targets":[78500,81500,83000],"weights":[0.5,0.3,0.2],"stop":null,"evidence":"\"12월15일 종가추천주 엔키화이트햇\" · \"매수가 73,800원 / 1차 78,500·2차 81,500·3차 83,000\"","note":"12/15 애프터마켓(20:05 \"정규장이라 매수 방법이 다릅니다\") 매수 → 12/16부터 판정 대상(아직 시세 없음).","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j12","room":"종가반","kind":"매집주","date":"12/08","time":"13:30","name":"휴림로봇","code":"090710","buy":8000,"targets":[],"weights":[],"stop":null,"evidence":"12/8 13:30 \"종가반 NAVER 전량 매도하고 휴림로봇 매수, 8,000원 이하, 3번 분할매수\" · 12/10 09:17 \"오늘 안에 매수 다해야합니다 8,000원 이하\" · 12/14 14:42 \"현재 종가반에서 휴림로봇,레인보우로보틱스 매집주로 진행\" · 12/15 15:09 \"현재 휴림로봇 매수하고있습니다\"","note":"매집주(목표가 미공지) — 8,000원 상한 매수로 계산, 기본 익절 기준 적용.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"j13","room":"종가반","kind":"매집주","date":"12/03","time":"20:02","name":"레인보우로보틱스","code":"277810","buy":600000,"targets":[],"weights":[],"stop":null,"evidence":"12/3 20:02 \"정보주 종목은 레인보우로보틱스 60만원이 넘어가면 매수금지, 비중 최고 30%\" · 12/15 15:24 \"초기 51만~53만 추천주\"","note":"매집주(목표가 미공지) — 매수금지 상한 600,000원으로 계산. 실제 초기 추천단가 51만~53만원.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b01","room":"방송반","kind":"단타","date":"12/01","time":"09:53","name":"비나텍","code":"126340","buy":112500,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 비나텍 112,500원 매수걸기\" → 10:10 \"매수완료\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b02","room":"방송반","kind":"단타","date":"12/01","time":"09:57","name":"아이씨티케이","code":"456010","buy":27100,"targets":[],"weights":[],"stop":null,"evidence":"\"아이씨티케이 27,100원 매수 걸기\" · 13:56 \"아이씨티케이 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b03","room":"방송반","kind":"단타","date":"12/01","time":"10:10","name":"코스모로보틱스","code":"439960","buy":6750,"targets":[],"weights":[],"stop":null,"evidence":"\"코스모로보틱스 6,750원 매수 걸기\" → 10:44 \"매수완료\" · 12/3 10:21 \"코스모도 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b04","room":"방송반","kind":"단타","date":"12/01","time":"10:44","name":"에이엘로봇","code":"471800","buy":13100,"targets":[],"weights":[],"stop":null,"evidence":"10:44 \"에이엘로봇 12,700원 매수 걸기\" → 11:52 12,790원 → 11:58 \"가격변경 → 13,100원 매수 걸어두세요\"","note":"가격 3회 변경, 최종 주문가 13,100원 기준. 지정가 체결 여부는 카톡에 없음.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b05","room":"방송반","kind":"단타","date":"12/01","time":"11:02","name":"삼성중공업","code":"010140","buy":16270,"targets":[],"weights":[],"stop":null,"evidence":"\"삼성중공업 16,270원 매수 걸기\" → 11:20 \"체결되었습니다\" · 15:05 \"삼성중공업 현재 -1% 정도인데 정리하도록 하겠습니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/01","time":"15:05","price":16100,"verdict":"손절","tag":"리딩자 정리 공지 — \"현재 -1% 정도\" 기준","priceSrc":"공지"},"dayClose":false,"tp":"","sl":""},{"id":"b06","room":"방송반","kind":"단타","date":"12/01","time":"15:04","name":"비나텍","code":"126340","buy":114800,"targets":[],"weights":[],"stop":null,"evidence":"\"비니텍 114,800원 매수걸기\" (오타, 비나텍) · 같은 시각 엑스게이트 19,600원 매수걸기","note":"같은 날 오전 112,500원 주문과 별건인 오후 추가 주문.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b07","room":"방송반","kind":"단타","date":"12/01","time":"15:04","name":"엑스게이트","code":"356680","buy":19600,"targets":[],"weights":[],"stop":null,"evidence":"\"엑스게이트 19,600원 매수걸기\" · 12/2 09:03 \"엑스게이트 전부다 수익 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b08","room":"방송반","kind":"단타","date":"12/02","time":"09:35","name":"비나텍","code":"126340","buy":130900,"targets":[],"weights":[],"stop":null,"evidence":"\"비나텍 129,500원 매수 걸기\" → 09:40·09:58 \"130,900원 매수 완료\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b09","room":"방송반","kind":"단타","date":"12/02","time":"09:43","name":"하나에어로","code":"271160","buy":7580,"targets":[],"weights":[],"stop":null,"evidence":"09:43 \"하나에어로 7,190원 매수 걸기\" → 09:52 취소 → \"7,580원 매수 걸기\" → 10:30 매수 완료","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b10","room":"방송반","kind":"단타","date":"12/02","time":"10:30","name":"빛과전자","code":"069540","buy":3800,"targets":[],"weights":[],"stop":null,"evidence":"\"빛과전자 3,800원 매수 걸기\" → 11:30 \"매수 완료\" · 12/4 09:03 \"빛과전자 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b11","room":"방송반","kind":"단타","date":"12/02","time":"10:51","name":"가온전선","code":"000500","buy":273000,"targets":[],"weights":[],"stop":null,"evidence":"\"가온전선 273,000원 매수 걸기\" → 11:30 \"매수 완료\" · 12/3 09:06 \"가온전선 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b12","room":"방송반","kind":"단타","date":"12/02","time":"13:44","name":"미래에셋생명","code":"085620","buy":25500,"targets":[],"weights":[],"stop":null,"evidence":"\"미래에셋생명 25,150원 매수 걸기\" → 13:44 \"25,500원 매수 걸기\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b13","room":"방송반","kind":"단타","date":"12/03","time":"09:38","name":"신영스팩12호","code":"0231Y0","buy":2070,"targets":[],"weights":[],"stop":1800,"evidence":"\"수비형 신영스팩12호 2,070원 매수완료\" · 10:05 \"1,800원 손절가 잡겠습니다\" · 13:09 \"신영스팩은 아쉽지만 매도하는게 좋겠습니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/03","time":"13:09","price":null,"verdict":"손절","tag":"리딩자 매도 공지","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b14","room":"방송반","kind":"단타","date":"12/03","time":"10:03","name":"삼성E&A","code":"028050","buy":66000,"targets":[],"weights":[],"stop":null,"evidence":"10:03 \"삼성E&A 64,700원 매수 걸기\" → 13:39 \"66,000원 매수 걸기 기존변경\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b15","room":"방송반","kind":"단타","date":"12/03","time":"10:33","name":"미래에셋벤처투자","code":"100790","buy":21600,"targets":[],"weights":[],"stop":null,"evidence":"\"미래에셋벤처투자 21,600원 매수 걸기\" · 12/14 14:08 \"미래에셋변처투자는 현재가 2만원인데 정리하도록 하겠습니다\" · 12/14 15:56 매도 완료 종목에 포함","note":"12/9 보유 목록 이후에도 남아 있다가 12/14 14:08에 정리 공지. 공지된 현재가(20,000원)로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/14","time":"14:08","price":20000,"verdict":"손절","tag":"리딩자 정리 공지(현재가 2만원)","priceSrc":"공지가"},"dayClose":false,"tp":"","sl":""},{"id":"b16","room":"방송반","kind":"단타","date":"12/03","time":"13:28","name":"아이씨티케이","code":"456010","buy":32600,"targets":[],"weights":[],"stop":null,"evidence":"13:21 \"33,200원 매수걸기\" → 13:24 \"매수주문 취소\" → 13:28 \"32,600원 매수걸기\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b17","room":"방송반","kind":"단타","date":"12/03","time":"13:45","name":"드림시큐리티","code":"203650","buy":3140,"targets":[],"weights":[],"stop":null,"evidence":"\"드림시큐리티 3,140원 매수 걸기\" (13:45·14:07 2회)","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b18","room":"방송반","kind":"단타","date":"12/03","time":"14:07","name":"엘리스","code":"0158S0","buy":66100,"targets":[],"weights":[],"stop":null,"evidence":"14:07 \"엘리스 64,500원 매수 걸기\" → 14:59 \"66,100원으로 변경\" → 21:19 \"엘리스 매수되었습니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b19","room":"방송반","kind":"단타","date":"12/03","time":"14:20","name":"아톤","code":"158430","buy":6650,"targets":[],"weights":[],"stop":null,"evidence":"\"아톤 6,650원 매수 걸기\" · 14:39 \"아톤 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b20","room":"방송반","kind":"단타","date":"12/04","time":"09:46","name":"에이엘로봇","code":"471800","buy":14300,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 추천 에이엘로봇 14,300원 매수걸기\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b21","room":"방송반","kind":"단타","date":"12/04","time":"10:02","name":"코나아이","code":"052400","buy":26550,"targets":[],"weights":[],"stop":null,"evidence":"10:02 \"코나아이 25,950원 매수걸기\" → 10:14 \"26,550원 매수걸기 가격수정\" → 10:55 \"매수완료\" · 12/7 08:33 \"코나아이 축하드립니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b22","room":"방송반","kind":"단타","date":"12/04","time":"10:54","name":"네오셈","code":"253590","buy":14300,"targets":[],"weights":[],"stop":null,"evidence":"\"네오셈 14,300원 매수걸기\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b23","room":"방송반","kind":"단타","date":"12/04","time":"10:55","name":"한빛레이저","code":"452190","buy":5280,"targets":[],"weights":[],"stop":null,"evidence":"\"한빛레이저 5,280원 매수걸기\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b24","room":"방송반","kind":"단타","date":"12/04","time":"14:51","name":"하나에어로","code":"271160","buy":8800,"targets":[],"weights":[],"stop":null,"evidence":"13:57 \"하나에어로 8,200원 매수걸어봅시다\" → 14:15 취소 → 14:51 \"8,800원 매수걸어두겠습니다\" · 12/8 12:31 \"하나에어로 보유하신분들 9,030원 상한가에 매도 걸어놓겠습니다\"","note":"12/8 상한가(9,030원) 매도 주문 공지 — 체결 여부는 확인되지 않음.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b25","room":"방송반","kind":"단타","date":"12/07","time":"09:19","name":"한국정보인증","code":"053300","buy":9800,"targets":[],"weights":[],"stop":null,"evidence":"\"한국정보인증 9,800원 매수걸기\" · 12/9 18:18 \"한국정보인증은 대부분 수익을 냈습니다\" · 18:23 \"정보인증은 일단 포트상에서는 제외됩니다\"","note":"12/9 저녁 \"포트에서 제외\" 공지로 매도 확인. 체결가 미공지 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b26","room":"방송반","kind":"단타","date":"12/07","time":"10:31","name":"한컴위드","code":"054920","buy":6500,"targets":[],"weights":[],"stop":null,"evidence":"09:31 \"6,020원 매수걸기\" → 09:32 \"둘다취소\" → 10:31 \"6,500원 매수걸기\" → 10:41 \"매수완료\" · 11:14 \"한컴위드 성공\"","note":"14:10 7,500원·15:10 7,230원 추가 주문은 14:11 취소. 채팅 \"성공\"은 체결 의미로 보고 시세로 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b27","room":"방송반","kind":"단타","date":"12/07","time":"09:58","name":"아톤","code":"158430","buy":8100,"targets":[],"weights":[],"stop":null,"evidence":"\"아톤 8,100원 매수걸기\" → 10:12 \"매수완료\" → 10:41 \"성공\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b28","room":"방송반","kind":"단타","date":"12/07","time":"09:58","name":"에스넷","code":"038680","buy":3790,"targets":[],"weights":[],"stop":null,"evidence":"\"에스넷 3,790원 매수 걸기\" → 10:41 \"성공\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b29","room":"방송반","kind":"단타","date":"12/07","time":"10:12","name":"엑스게이트","code":"356680","buy":33500,"targets":[],"weights":[],"stop":null,"evidence":"\"엑스게이트 33,500원 매수걸기\" → 10:41 \"매수완료\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b30","room":"방송반","kind":"단타","date":"12/07","time":"10:43","name":"삼성에스디에스","code":"018260","buy":272500,"targets":[],"weights":[],"stop":null,"evidence":"\"삼성에스디에스 272,500원 매수바로 주문하기\" · 12/8 08:33 \"삼성에스디에스 매도하겠습니다 보유하신분들 매도\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/08","time":"08:33","price":null,"verdict":"청산","tag":"리딩자 매도 공지","priceSrc":"다음날시가"},"dayClose":false,"tp":"","sl":""},{"id":"b31","room":"방송반","kind":"단타","date":"12/07","time":"13:55","name":"코나아이","code":"052400","buy":26800,"targets":[],"weights":[],"stop":null,"evidence":"\"코나아이 26,800원 매수 걸기\" (13:55·14:10)","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b32","room":"방송반","kind":"단타","date":"12/08","time":"09:45","name":"휴림로봇","code":"090710","buy":7470,"targets":[],"weights":[],"stop":null,"evidence":"\"휴림로봇 7,470원 매수걸기\" → 14:57 \"성공\" · 09:17 \"8,200원 이상부터 분할매도\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b33","room":"방송반","kind":"단타","date":"12/08","time":"09:55","name":"한국정보인증","code":"053300","buy":11570,"targets":[],"weights":[],"stop":null,"evidence":"\"한국정보인증 11,570원 매수 걸기\" → 14:57 \"매수 완료\" · 12/9 18:18 \"한국정보인증은 대부분 수익을 냈습니다\"","note":"12/9 저녁 \"포트에서 제외\" 공지로 매도 확인. 체결가 미공지 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b34","room":"방송반","kind":"단타","date":"12/08","time":"14:19","name":"에이엘로봇","code":"471800","buy":17000,"targets":[],"weights":[],"stop":null,"evidence":"13:20 \"16,000원 매수주문\" → 13:43 16,200원 → 14:16 취소 → 14:19 \"17,000원 매수 주문\" → 14:57 \"성공\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b35","room":"방송반","kind":"단타","date":"12/08","time":"15:01","name":"펩트론","code":"087010","buy":75000,"targets":[],"weights":[],"stop":null,"evidence":"14:32 \"펩트론 72,500 매수 주문\" → 14:51 73,200원 → 15:01 \"75,000원 매수 주문\" → 19:51 \"펩트론 매수되었습니다\" · 12/14 09:41 \"펩트론 축하드립니다\" · 12/14 15:56 매도 완료 종목에 포함","note":"12/14 매도 완료 공지. 체결가 미공지 → 12/14 종가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/14","time":"15:56","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/14 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b36","room":"방송반","kind":"단타","date":"12/08","time":"14:53","name":"코나아이","code":"052400","buy":27600,"targets":[],"weights":[],"stop":null,"evidence":"\"코나아이 27,600원 매수 주문 걸어두세요\" · 12/15 09:49 \"코나이아이 축하합니다\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b37","room":"방송반","kind":"단타","date":"12/08","time":"14:57","name":"셀바스AI","code":"108860","buy":9130,"targets":[],"weights":[],"stop":null,"evidence":"\"셀바스AI #108860 9,130원 매수걸기\" → 14:57 \"성공\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b38","room":"방송반","kind":"단타","date":"12/08","time":"18:22","name":"에이엘로봇","code":"471800","buy":17200,"targets":[],"weights":[],"stop":null,"evidence":"12/8 18:22 \"방송반 에이엘로봇 없는분들은 17,200원에 매수걸어두겠습니다\"","note":"장 마감 후 예약 주문 → 12/9 체결. 같은 종목 14:19 17,000원분과 별건.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b39","room":"방송반","kind":"단타","date":"12/09","time":"10:14","name":"한컴위드","code":"054920","buy":7500,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 한컴위드 7,500원 매수 걸어두세요\" → 10:31 \"매수 완료\"","note":"","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b40","room":"방송반","kind":"단타","date":"12/09","time":"14:28","name":"빅웨이브로보틱스","code":"0035S0","buy":24800,"targets":[],"weights":[],"stop":null,"evidence":"10:03·10:14 \"빅웨이브로보틱스 23,800원 매수 걸어두세요\" → 13:45 \"빅웨이브 취소하도록 하겠습니다\" → 14:28 \"수비형 빅웨이브로보틱스 24,800원 매수걸어두세요\" · 12/14 15:56 매도 완료 종목에 빅웨이브로보틱스","note":"오전 23,800원 주문은 취소, 오후 24,800원 주문으로 대체. 12/14 매도 완료 목록에 이름이 있으나 몇 차 매수분인지 특정되지 않아 시세로 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b41","room":"방송반","kind":"단타","date":"12/09","time":"14:54","name":"한국전자인증","code":"041460","buy":5480,"targets":[],"weights":[],"stop":null,"evidence":"14:45 \"한국전자인증 5,380원 매수 걸어두세요\" → 14:50 \"5,480원\" → 14:54 \"5,480원 매수 완료\" · 12/10 15:52 \"12월 10일 방송반 매도 완료 종목 ▪️ 한국전자인증\"","note":"12/10 매도 완료. 체결가 미공지 → 12/10 종가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/10","time":"15:52","price":null,"verdict":"청산","tag":"리딩자 매도 완료 공지(12/10 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b42","room":"방송반","kind":"단타","date":"12/10","time":"09:59","name":"삼현","code":"437730","buy":73800,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 삼현 73,800원 매수 걸어두세요\" → 14:06 \"삼현 73,800원 대성공\"","note":"12/10 저가 69,100원으로 체결. \"대성공\"만 있고 매도가 공지 없음 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b43","room":"방송반","kind":"단타","date":"12/10","time":"13:50","name":"한라캐스트","code":"125490","buy":14350,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 한라캐스트 14,350원 매수 걸어두세요\" → 14:06 \"매수 완료\" · 12/11 16:48 매도 완료 종목에 한라캐스트 · 12/10 16:46 \"한라캐스트 급등중입니다 축하합니다\"","note":"12/11 매도 완료. 체결가 미공지 → 12/11 종가로 계산. 종가반 12/10 한라캐스트(15,060원)와 별건.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/11","time":"16:48","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/11 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b44","room":"방송반","kind":"단타","date":"12/10","time":"14:06","name":"나무가","code":"190510","buy":20400,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 나무가 20,400원 매수 걸어두세요\"","note":"체결·매도 표기 없음 → 시세 판정(매수 당일은 종가 확정).","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b45","room":"방송반","kind":"단타","date":"12/10","time":"14:47","name":"한국피아이엠","code":"448900","buy":70900,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 한국피아이엠 70,900원 매수 걸어두세요\" · 12/11 09:35 \"한국피아이엠 수비형 축하합니다\" · 12/11 16:48 매도 완료 종목에 포함","note":"12/11 장중 매도 완료. 체결가 미공지 → 12/11 종가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/11","time":"16:48","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/11 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b46","room":"방송반","kind":"단타","date":"12/11","time":"10:45","name":"화신정공","code":"126640","buy":3595,"targets":[],"weights":[],"stop":null,"evidence":"10:14 \"화신정공 3,430원 매수 걸어두겠습니다\" → 10:38 취소 → 10:45 \"3,595원에 매수 주문\" → 12:40 \"화신정공 축하합니다\" · 15:11 \"3,585원\" 주문은 15:16 \"수비형 다취소\"","note":"\"축하합니다\"만 있고 매도가 공지 없음 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b47","room":"방송반","kind":"단타","date":"12/11","time":"10:23","name":"솔트룩스","code":"304100","buy":17950,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 솔트룩스 17,950원에 매수 걸어두겠습니다\" · 12/14 15:56 매도 완료 종목에 솔트룩스","note":"12/14 매도 완료. 체결가 미공지 → 12/14 종가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/14","time":"15:56","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/14 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b48","room":"방송반","kind":"단타","date":"12/11","time":"14:22","name":"빅웨이브로보틱스","code":"0035S0","buy":28000,"targets":[],"weights":[],"stop":null,"evidence":"10:30 \"빅웨이브로보틱스 28,200원에 매수걸어주세요\" → 14:22 \"빅웨이브로보틱스 28,000원 매수 걸어두세요\" · 12/14 15:56 매도 완료 종목에 빅웨이브로보틱스","note":"가격 28,200 → 28,000원 변경. 12/14 매도 완료 목록에 이름이 있어 매도는 확인되나 몇 차 매수분인지 특정 불가 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b49","room":"방송반","kind":"단타","date":"12/11","time":"15:19","name":"삼현","code":"437730","buy":81200,"targets":[],"weights":[],"stop":null,"evidence":"14:13 \"삼현 80,200원\" → 14:27 80,800원 → 14:44 80,400원 → 15:16 \"수비형 다취소\" → 15:17 80,800원 → 15:18 취소 → 15:19 \"81,200원 매수하시면 됩니다\" → 15:20 \"삼현 매수 완료\"","note":"가격을 6차례 바꾼 끝에 81,200원 체결. 12/15 매도 완료 공지가 삼현 1회뿐이라 12/14 삼현(82,000원)과 구분되지 않음 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b50","room":"방송반","kind":"단타","date":"12/14","time":"10:06","name":"삼현","code":"437730","buy":82000,"targets":[],"weights":[],"stop":null,"evidence":"\"수비형 삼현 82,000원 주문 걸어두세요\" → 13:50 \"삼현 82,000원 매수완료\" · 12/15 16:44 매도 완료 종목에 삼현","note":"12/15 매도 완료. 체결가 미공지 → 12/15 종가로 계산. 12/11 삼현(81,200원)과 별건.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/15","time":"16:44","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/15 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b51","room":"방송반","kind":"단타","date":"12/14","time":"10:06","name":"한국피아이엠","code":"448900","buy":82000,"targets":[],"weights":[],"stop":null,"evidence":"\"한국피아이엠 82,000원 매수주문 걸어두세요\" → 13:50 \"82,000원 매수완료\" · 12/15 16:44 매도 완료 종목에 포함","note":"12/15 매도 완료. 체결가 미공지 → 12/15 종가로 계산. 12/10 한국피아이엠(70,900원)과 별건.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/15","time":"16:44","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/15 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b52","room":"방송반","kind":"단타","date":"12/14","time":"10:06","name":"빅웨이브로보틱스","code":"0035S0","buy":28500,"targets":[],"weights":[],"stop":null,"evidence":"\"빅웨이브로틱스 28,500원 매수주문 걸어두세요\" → 13:50 \"빅웨이브로틱스 성공\" · 12/14 15:56 매도 완료 종목에 포함","note":"당일 매수·매도 완료. 체결가 미공지 → 12/14 종가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/14","time":"15:56","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/14 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b53","room":"방송반","kind":"단타","date":"12/14","time":"11:17","name":"한국정보통신","code":"025770","buy":12500,"targets":[],"weights":[],"stop":null,"evidence":"\"한국정보통신 12,500원 매수 걸어두세요\" → 13:50 \"매수 완료\" · 16:01 \"한국정보통신은 현재 거의 본전입니다 보유\" · 12/15 매도 완료 목록에는 없음","note":"12/14 16:01 리딩자가 보유 유지 공지 → 12/15 종가로 평가.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b54","room":"방송반","kind":"단타","date":"12/14","time":"14:36","name":"에스투더블유","code":"488280","buy":18500,"targets":[],"weights":[],"stop":null,"evidence":"13:48 \"에스투더블유 18,000원에 매수 걸어두겠습니다\" → 14:36 \"18,500원에 매수 걸어두세요 가격변경\"","note":"체결·매도 표기 없음 → 시세 판정. 12/14 저가 17,310원(오전)이라 18,500원 체결 여부는 단정 못 함.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b55","room":"방송반","kind":"단타","date":"12/14","time":"14:03","name":"에이비엘바이오","code":"298380","buy":51300,"targets":[],"weights":[],"stop":null,"evidence":"14:03 \"에이비엘바이오 현재가 52,400원인데 → 51,300원에 매수걸어두겠습니다\" → 16:00 \"매수된걸로 파악됩니다\" → 18:19 \"축하드립니다 에이비엘바이오\" · 12/15 16:44 매도 완료 종목에 포함","note":"12/15 매도 완료. 체결가 미공지 → 12/15 종가로 계산.","amount":5000000,"status":"auto","rate":"","chatExit":{"date":"12/15","time":"16:44","price":null,"verdict":"익절","tag":"리딩자 매도 완료 공지(12/15 매도 완료 종목)","priceSrc":"당일종가"},"dayClose":false,"tp":"","sl":""},{"id":"b56","room":"방송반","kind":"단타","date":"12/15","time":"09:34","name":"노타","code":"486990","buy":19900,"targets":[],"weights":[],"stop":null,"evidence":"\"노타 19,900원 아래로 매수주문 걸어두세요\" → 10:30 \"노타 19,900원 매수 완료\"","note":"당일 매수 후 매도 공지 없음 → 12/15 종가로 평가.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b57","room":"방송반","kind":"단타","date":"12/15","time":"10:30","name":"매드업","code":"0039P0","buy":14200,"targets":[],"weights":[],"stop":null,"evidence":"\"매드업 14,200원 매수 걸어 주세요\" → 10:50 \"매드업 14,200원 성공\"","note":"1차 매수분. \"성공\"만 있고 매도가 공지 없음 → 시세 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b58","room":"방송반","kind":"단타","date":"12/15","time":"11:35","name":"매드업","code":"0039P0","buy":15350,"targets":[],"weights":[],"stop":null,"evidence":"11:06 \"매드업 15,300원 매수걸기 (2번째)\" → 11:35 \"15,350원 매수걸기\" → 12:56 \"매드업 2차도 매수완료\" · 14:07 \"매드업 15,300원 완료 (2번째)\"","note":"2차 매수분. 매도 공지 없음 → 12/15 종가로 평가.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b59","room":"방송반","kind":"단타","date":"12/15","time":"10:50","name":"인텔리빅스","code":"420610","buy":12850,"targets":[],"weights":[],"stop":null,"evidence":"\"인텔리빅스 12,850원 매수 걸기\" → 12:56 \"인텔리빅스 매수체결되었습니다\" → 13:40 \"인텔리빅스 수익권 축하합니다\" → 14:07 \"성공\"","note":"당일 매수·당일 수익 공지. 매수 시각 이후 고가를 알 수 없어 종가 기준으로 판정.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":false,"tp":"","sl":""},{"id":"b60","room":"검색식반","kind":"자동매매","date":"12/15","time":"09:00","name":"삼성전자","code":"005930","buy":174500,"targets":[],"weights":[],"stop":157050,"evidence":"샘플 · 12/15 시초가 174,500원 매수 가정 (네이버 증권 12/15 시가 174,500 · 고가 176,400 · 저가 169,400 · 종가 172,000)","note":"샘플 · 하루 2종목 자동매매 기준 · 익절 +2.5%(178,863원) / 손절 −10.0%(157,050원) / 미달 시 종가청산 → 12/15 종가 172,000원 청산(−1.43%). 여분 종목은 ＋ 추가로 직접 넣고 종목별 익절%·금액을 바꿀 수 있습니다.","amount":5000000,"status":"auto","rate":"","chatExit":null,"dayClose":true,"tp":"","sl":""}],"bars":{"000500":[["20261130",211000.0,245000.0,210500.0,242000.0],["20261201",256000.0,261500.0,244000.0,252000.0],["20261202",267000.0,285000.0,262000.0,264500.0],["20261203",279500.0,282000.0,271000.0,279000.0],["20261204",281500.0,281500.0,251000.0,258500.0],["20261207",264500.0,267000.0,247000.0,264500.0],["20261208",251500.0,269000.0,249000.0,267500.0],["20261209",262000.0,265000.0,255000.0,257000.0],["20261210",275000.0,275500.0,258000.0,264000.0],["20261211",248500.0,251000.0,239000.0,248500.0],["20261214",241500.0,242750.0,237000.0,240000.0],["20261215",239000.0,239500.0,223000.0,233000.0]],"000660":[["20261130",1165000.0,1250000.0,1153000.0,1249000.0],["20261201",1275000.0,1329000.0,1236000.0,1286000.0],["20261202",1304000.0,1332000.0,1260000.0,1265000.0],["20261203",1286000.0,1364000.0,1279000.0,1332000.0],["20261204",1387000.0,1431000.0,1245000.0,1268000.0],["20261207",1280000.0,1285000.0,1207000.0,1227000.0],["20261208",1190000.0,1273000.0,1185000.0,1261000.0],["20261209",1238000.0,1255000.0,1226000.0,1232000.0],["20261210",1298000.0,1312000.0,1250000.0,1253000.0],["20261211",1189000.0,1198000.0,1163000.0,1194000.0],["20261214",1202000.0,1223000.0,1184000.0,1187000.0],["20261215",1181000.0,1187000.0,1115000.0,1150000.0]],"0035S0":[["20261130",22700.0,24000.0,21550.0,22300.0],["20261201",22000.0,23650.0,21350.0,23600.0],["20261202",23700.0,23900.0,21050.0,21300.0],["20261203",21350.0,23750.0,21100.0,22850.0],["20261204",22500.0,22600.0,19500.0,19710.0],["20261207",20350.0,21100.0,18800.0,19290.0],["20261208",19920.0,24600.0,19650.0,24600.0],["20261209",24900.0,28450.0,23400.0,25650.0],["20261210",27600.0,28700.0,24650.0,26300.0],["20261211",25900.0,30850.0,25250.0,28900.0],["20261214",29800.0,31200.0,28000.0,29250.0],["20261215",30050.0,31850.0,27550.0,30100.0]],"0039P0":[["20261130",9130.0,9750.0,8520.0,9210.0],["20261201",9140.0,9370.0,8700.0,9040.0],["20261202",9490.0,10500.0,9370.0,10120.0],["20261203",10400.0,10950.0,9640.0,10410.0],["20261204",10550.0,10610.0,9570.0,9700.0],["20261207",9690.0,9870.0,8900.0,9040.0],["20261208",9290.0,9790.0,8540.0,9300.0],["20261209",9450.0,11500.0,9450.0,10780.0],["20261210",10940.0,13200.0,10930.0,12670.0],["20261211",12240.0,12960.0,12180.0,12810.0],["20261214",12760.0,13250.0,12240.0,12530.0],["20261215",12530.0,16280.0,12310.0,15010.0]],"005930":[["20261130",182500.0,191700.0,181200.0,191100.0],["20261201",194100.0,198700.0,189200.0,194800.0],["20261202",197300.0,202500.0,191600.0,192000.0],["20261203",195500.0,202000.0,194500.0,200000.0],["20261204",207500.0,210500.0,188400.0,190900.0],["20261207",193000.0,193700.0,183100.0,186100.0],["20261208",180500.0,187600.0,180300.0,186200.0],["20261209",182800.0,184200.0,181200.0,182400.0],["20261210",190000.0,191700.0,184100.0,186700.0],["20261211",178300.0,179900.0,175900.0,179500.0],["20261214",179700.0,180300.0,174800.0,175200.0],["20261215",174500.0,176400.0,169400.0,172000.0]],"0091L0":[["20261211",40150.0,56800.0,38000.0,55100.0],["20261214",55500.0,72800.0,54400.0,72800.0],["20261215",84400.0,89000.0,67800.0,73800.0]],"010140":[["20261130",14760.0,15180.0,14490.0,15070.0],["20261201",15670.0,16480.0,15550.0,16370.0],["20261202",16150.0,16470.0,15950.0,16040.0],["20261203",16080.0,16740.0,16070.0,16570.0],["20261204",16670.0,16810.0,15300.0,15440.0],["20261207",15450.0,15670.0,14855.0,15420.0],["20261208",15130.0,16050.0,15030.0,15930.0],["20261209",15910.0,16030.0,15650.0,15770.0],["20261210",16040.0,16110.0,15720.0,15880.0],["20261211",15380.0,16070.0,15360.0,15700.0],["20261214",15700.0,15810.0,15380.0,15570.0],["20261215",15570.0,15570.0,15150.0,15500.0]],"0158S0":[["20261130",48700.0,55400.0,48000.0,52200.0],["20261201",54400.0,60500.0,51700.0,59800.0],["20261202",60500.0,62700.0,55100.0,55700.0],["20261203",56900.0,67500.0,56200.0,66400.0],["20261204",67200.0,67200.0,53300.0,55000.0],["20261207",55400.0,55900.0,49950.0,51600.0],["20261208",49100.0,54000.0,48800.0,52000.0],["20261209",51500.0,54600.0,51500.0,52600.0],["20261210",55100.0,55400.0,50100.0,51500.0],["20261211",48700.0,50400.0,47300.0,50300.0],["20261214",50400.0,50600.0,48500.0,49050.0],["20261215",49400.0,56000.0,49400.0,54900.0]],"018260":[["20261130",201500.0,207500.0,199800.0,207000.0],["20261201",209000.0,217500.0,207000.0,214500.0],["20261202",214500.0,218500.0,212000.0,213500.0],["20261203",215000.0,238500.0,215000.0,233000.0],["20261204",249500.0,267500.0,235000.0,239500.0],["20261207",248000.0,277000.0,246000.0,266500.0],["20261208",247500.0,280500.0,243000.0,280500.0],["20261209",283000.0,284500.0,273000.0,276500.0],["20261210",276500.0,299000.0,276500.0,297000.0],["20261211",276000.0,288500.0,271000.0,279000.0],["20261214",276000.0,286000.0,270500.0,274500.0],["20261215",286500.0,291000.0,277500.0,286500.0]],"0231Y0":[["20261203",2400.0,2705.0,1868.0,1869.0],["20261204",1873.0,1878.0,1867.0,1871.0],["20261207",1871.0,1882.0,1869.0,1876.0],["20261208",1878.0,1882.0,1876.0,1879.0],["20261209",1878.0,1882.0,1877.0,1879.0],["20261210",1879.0,1884.0,1878.0,1878.0],["20261211",1879.0,1918.0,1871.0,1878.0],["20261214",1884.0,1884.0,1872.0,1876.0],["20261215",1878.0,1881.0,1873.0,1875.0]],"025770":[["20261130",7580.0,8200.0,7580.0,7830.0],["20261201",7760.0,8030.0,7690.0,7810.0],["20261202",7840.0,8000.0,7780.0,7880.0],["20261203",8000.0,8060.0,7800.0,7910.0],["20261204",7860.0,9430.0,7820.0,8150.0],["20261207",8200.0,10020.0,8000.0,9590.0],["20261208",9300.0,9300.0,8510.0,8950.0],["20261209",8800.0,11640.0,8800.0,9540.0],["20261210",9540.0,12300.0,9370.0,11070.0],["20261211",11240.0,13070.0,10830.0,11090.0],["20261214",11350.0,12870.0,11120.0,12250.0],["20261215",12250.0,12670.0,11130.0,11650.0]],"028050":[["20261130",58800.0,61600.0,58800.0,61400.0],["20261201",61300.0,62500.0,60100.0,60900.0],["20261202",61100.0,63150.0,60900.0,61600.0],["20261203",62300.0,67800.0,62300.0,65600.0],["20261204",65400.0,69400.0,65100.0,67100.0],["20261207",67400.0,69800.0,66700.0,67700.0],["20261208",67400.0,68800.0,66100.0,68500.0],["20261209",67700.0,69300.0,65400.0,67000.0],["20261210",68300.0,68600.0,66300.0,66900.0],["20261211",66000.0,67000.0,64500.0,65600.0],["20261214",66300.0,67500.0,63800.0,64500.0],["20261215",64800.0,66500.0,64100.0,65500.0]],"038680":[["20261130",3175.0,3430.0,3175.0,3430.0],["20261201",3355.0,3500.0,3340.0,3380.0],["20261202",3375.0,3430.0,3290.0,3300.0],["20261203",3335.0,3700.0,3320.0,3590.0],["20261204",3600.0,3850.0,3390.0,3470.0],["20261207",3470.0,4200.0,3470.0,3955.0],["20261208",3770.0,4555.0,3740.0,4290.0],["20261209",4315.0,4680.0,4100.0,4225.0],["20261210",4200.0,5200.0,4170.0,4770.0],["20261211",4680.0,5030.0,4555.0,4740.0],["20261214",4790.0,4865.0,4655.0,4765.0],["20261215",4850.0,4900.0,4465.0,4670.0]],"041460":[["20261130",3200.0,3370.0,3175.0,3275.0],["20261201",3355.0,3380.0,3235.0,3380.0],["20261202",3380.0,3425.0,3210.0,3240.0],["20261203",3250.0,3450.0,3250.0,3425.0],["20261204",3495.0,4170.0,3390.0,3895.0],["20261207",3850.0,4810.0,3705.0,4810.0],["20261208",4700.0,4725.0,4235.0,4435.0],["20261209",4455.0,5760.0,4400.0,5120.0],["20261210",5000.0,5680.0,4870.0,5250.0],["20261211",5120.0,5790.0,4665.0,4750.0],["20261214",4800.0,6150.0,4790.0,6150.0],["20261215",6000.0,6000.0,5630.0,5820.0]],"043260":[["20261130",25300.0,26600.0,24850.0,26400.0],["20261201",26150.0,27600.0,25500.0,27400.0],["20261202",27450.0,27550.0,20000.0,22700.0],["20261203",22750.0,23350.0,22500.0,22950.0],["20261204",23600.0,23650.0,20550.0,21100.0],["20261207",21200.0,21450.0,19800.0,20650.0],["20261208",19590.0,21000.0,19340.0,20650.0],["20261209",20450.0,20450.0,19780.0,19800.0],["20261210",20550.0,21050.0,20000.0,20400.0],["20261211",19700.0,19920.0,18900.0,19240.0],["20261214",19240.0,19240.0,18290.0,18480.0],["20261215",18340.0,18490.0,17370.0,18230.0]],"052400":[["20261130",18720.0,19480.0,18510.0,19340.0],["20261201",19230.0,19580.0,18950.0,19070.0],["20261202",19140.0,22900.0,19000.0,22450.0],["20261203",25150.0,25150.0,25150.0,25150.0],["20261204",29350.0,29500.0,23850.0,24850.0],["20261207",27350.0,29300.0,24900.0,28850.0],["20261208",30400.0,30400.0,27000.0,27850.0],["20261209",27800.0,28350.0,26700.0,27100.0],["20261210",26550.0,28425.0,26150.0,27200.0],["20261211",25700.0,26700.0,25250.0,25950.0],["20261214",25550.0,29100.0,25550.0,28100.0],["20261215",27750.0,36400.0,27350.0,34450.0]],"053300":[["20261130",5860.0,6560.0,5700.0,6200.0],["20261201",6170.0,6640.0,6000.0,6290.0],["20261202",6250.0,6260.0,5750.0,5860.0],["20261203",6000.0,6640.0,5990.0,6600.0],["20261204",6790.0,8420.0,6530.0,8420.0],["20261207",8860.0,10940.0,8820.0,10940.0],["20261208",11020.0,11920.0,10310.0,11030.0],["20261209",10600.0,11880.0,9870.0,10000.0],["20261210",9820.0,10440.0,9250.0,10130.0],["20261211",9730.0,10150.0,9230.0,9460.0],["20261214",9460.0,10100.0,9450.0,9710.0],["20261215",9600.0,9950.0,8700.0,9200.0]],"054920":[["20261130",3735.0,4080.0,3720.0,4025.0],["20261201",4035.0,4640.0,3965.0,4290.0],["20261202",4200.0,4550.0,4055.0,4075.0],["20261203",4215.0,5390.0,4180.0,5390.0],["20261204",5510.0,6150.0,5030.0,5670.0],["20261207",5840.0,7660.0,5760.0,7630.0],["20261208",6810.0,7050.0,6220.0,6870.0],["20261209",7000.0,8040.0,6320.0,6470.0],["20261210",6400.0,6890.0,6280.0,6720.0],["20261211",6390.0,6740.0,5990.0,6140.0],["20261214",6080.0,6770.0,6080.0,6580.0],["20261215",6610.0,6720.0,5980.0,6390.0]],"069540":[["20261130",3220.0,3950.0,3175.0,3800.0],["20261201",3800.0,3850.0,3560.0,3670.0],["20261202",3745.0,4175.0,3580.0,3615.0],["20261203",3635.0,3920.0,3625.0,3905.0],["20261204",3960.0,4250.0,3725.0,3815.0],["20261207",3825.0,3870.0,3605.0,3710.0],["20261208",3580.0,3860.0,3520.0,3840.0],["20261209",3800.0,3815.0,3620.0,3635.0],["20261210",3755.0,3815.0,3545.0,3670.0],["20261211",3510.0,3615.0,3470.0,3600.0],["20261214",3620.0,3630.0,3505.0,3550.0],["20261215",3510.0,3545.0,3335.0,3455.0]],"085620":[["20261130",17850.0,18420.0,17810.0,18000.0],["20261201",18180.0,23400.0,18090.0,23400.0],["20261202",23850.0,27850.0,22950.0,24350.0],["20261203",24050.0,26350.0,23550.0,25350.0],["20261204",25150.0,26250.0,23250.0,24500.0],["20261207",24050.0,24350.0,21350.0,21800.0],["20261208",21350.0,21950.0,20800.0,21700.0],["20261209",21500.0,22850.0,21250.0,21900.0],["20261210",22650.0,23100.0,21650.0,22800.0],["20261211",22000.0,22150.0,21300.0,21800.0],["20261214",22000.0,22150.0,21400.0,21900.0],["20261215",21600.0,22450.0,20450.0,21000.0]],"087010":[["20261130",99200.0,102700.0,95600.0,100000.0],["20261201",99500.0,107000.0,96100.0,97200.0],["20261202",96000.0,99900.0,95500.0,96500.0],["20261203",98600.0,99900.0,96900.0,97900.0],["20261204",97700.0,99200.0,90100.0,91700.0],["20261207",90500.0,92900.0,84200.0,85000.0],["20261208",66000.0,77500.0,59600.0,74600.0],["20261209",73500.0,74000.0,68400.0,69600.0],["20261210",70900.0,72600.0,67000.0,68800.0],["20261211",66000.0,71600.0,64800.0,70600.0],["20261214",70700.0,81500.0,70700.0,75400.0],["20261215",75800.0,84800.0,74300.0,83400.0]],"090710":[["20261130",7520.0,7800.0,7210.0,7360.0],["20261201",7300.0,7520.0,6970.0,7230.0],["20261202",7280.0,7430.0,6940.0,6990.0],["20261203",6990.0,7380.0,6990.0,7230.0],["20261204",7250.0,7260.0,6550.0,6690.0],["20261207",6830.0,7300.0,6690.0,7300.0],["20261208",7100.0,8220.0,7060.0,7700.0],["20261209",7740.0,7950.0,7390.0,7830.0],["20261210",8010.0,8100.0,7510.0,7840.0],["20261211",7480.0,7845.0,7410.0,7660.0],["20261214",7890.0,8080.0,7300.0,7490.0],["20261215",7500.0,7510.0,7030.0,7380.0]],"100790":[["20261130",19400.0,19800.0,18240.0,19790.0],["20261201",20000.0,20500.0,19050.0,19560.0],["20261202",19700.0,21150.0,18810.0,18870.0],["20261203",19290.0,23000.0,19050.0,21900.0],["20261204",21800.0,22000.0,19370.0,19850.0],["20261207",19970.0,19970.0,18250.0,18290.0],["20261208",17270.0,18560.0,16360.0,18280.0],["20261209",18280.0,18630.0,17300.0,17420.0],["20261210",18060.0,19770.0,17430.0,19530.0],["20261211",18500.0,19440.0,18190.0,18580.0],["20261214",20500.0,21800.0,19740.0,19950.0],["20261215",20050.0,20700.0,19100.0,20300.0]],"108860":[["20261130",7510.0,7800.0,7490.0,7670.0],["20261201",7750.0,7830.0,7640.0,7790.0],["20261202",7870.0,7900.0,7240.0,7590.0],["20261203",7720.0,8070.0,7700.0,8050.0],["20261204",8790.0,8830.0,8030.0,8130.0],["20261207",8150.0,8490.0,8110.0,8320.0],["20261208",9480.0,9690.0,8880.0,9380.0],["20261209",9340.0,9350.0,8760.0,8810.0],["20261210",8850.0,9050.0,8730.0,9050.0],["20261211",8710.0,8950.0,8410.0,8480.0],["20261214",8780.0,8910.0,8660.0,8860.0],["20261215",9080.0,9080.0,8510.0,8850.0]],"125490":[["20261130",13180.0,13480.0,12210.0,12880.0],["20261201",12730.0,14060.0,12370.0,13860.0],["20261202",14080.0,14340.0,13360.0,13460.0],["20261203",13670.0,14210.0,13530.0,13830.0],["20261204",13730.0,13740.0,12010.0,12240.0],["20261207",12510.0,12740.0,11780.0,11950.0],["20261208",11760.0,12200.0,11450.0,11930.0],["20261209",12000.0,12590.0,11790.0,12200.0],["20261210",12590.0,15120.0,12550.0,15060.0],["20261211",14720.0,15790.0,14250.0,14990.0],["20261214",15300.0,15470.0,14360.0,14740.0],["20261215",14870.0,14920.0,13870.0,14490.0]],"126340":[["20261130",93700.0,96200.0,88700.0,96200.0],["20261201",122000.0,123700.0,110600.0,123400.0],["20261202",128600.0,136600.0,119800.0,120500.0],["20261203",123400.0,131200.0,123200.0,129100.0],["20261204",127900.0,127900.0,109600.0,112900.0],["20261207",112600.0,113400.0,102500.0,105600.0],["20261208",101500.0,106900.0,99000.0,105900.0],["20261209",101400.0,107200.0,100400.0,104500.0],["20261210",107500.0,109700.0,99200.0,102400.0],["20261211",95700.0,103400.0,94200.0,103300.0],["20261214",101400.0,108200.0,97600.0,105200.0],["20261215",104500.0,106750.0,99900.0,103400.0]],"126640":[["20261130",2545.0,2665.0,2500.0,2650.0],["20261201",2630.0,2635.0,2510.0,2575.0],["20261202",2645.0,3130.0,2635.0,2665.0],["20261203",2680.0,2820.0,2635.0,2795.0],["20261204",2845.0,2850.0,2550.0,2585.0],["20261207",2600.0,2665.0,2495.0,2565.0],["20261208",2535.0,2555.0,2420.0,2550.0],["20261209",2515.0,2765.0,2480.0,2710.0],["20261210",2765.0,3450.0,2675.0,3450.0],["20261211",3480.0,3825.0,3260.0,3610.0],["20261214",3670.0,4525.0,3520.0,4170.0],["20261215",4195.0,4230.0,4010.0,4190.0]],"158430":[["20261130",5400.0,6720.0,5300.0,6630.0],["20261201",6310.0,6530.0,6040.0,6380.0],["20261202",6330.0,6640.0,5670.0,5700.0],["20261203",6010.0,7440.0,5810.0,7400.0],["20261204",7540.0,8300.0,6750.0,7140.0],["20261207",7500.0,9170.0,7480.0,9170.0],["20261208",8720.0,9590.0,8180.0,9190.0],["20261209",9150.0,10850.0,8610.0,9020.0],["20261210",9060.0,10920.0,8820.0,9710.0],["20261211",9290.0,9670.0,8930.0,9010.0],["20261214",8940.0,9670.0,8890.0,9030.0],["20261215",9250.0,9450.0,8030.0,8340.0]],"190510":[["20261130",18280.0,20100.0,18090.0,19400.0],["20261201",18980.0,19270.0,18510.0,18940.0],["20261202",18970.0,19160.0,17940.0,17940.0],["20261203",18250.0,19530.0,18060.0,19100.0],["20261204",19000.0,19150.0,17500.0,17680.0],["20261207",18500.0,18690.0,17310.0,17440.0],["20261208",17340.0,18640.0,17120.0,18490.0],["20261209",18650.0,20350.0,18300.0,20300.0],["20261210",22300.0,22350.0,20150.0,20800.0],["20261211",20050.0,21250.0,20000.0,21000.0],["20261214",20700.0,20850.0,20200.0,20250.0],["20261215",20250.0,20250.0,19000.0,19810.0]],"203650":[["20261130",2335.0,2870.0,2320.0,2820.0],["20261201",2810.0,3050.0,2670.0,2945.0],["20261202",2950.0,2995.0,2710.0,2740.0],["20261203",2845.0,3600.0,2840.0,3600.0],["20261204",3660.0,4200.0,3390.0,3545.0],["20261207",3660.0,4025.0,3535.0,3795.0],["20261208",3630.0,3630.0,3180.0,3385.0],["20261209",3385.0,3530.0,3160.0,3320.0],["20261210",3325.0,3935.0,3180.0,3690.0],["20261211",3600.0,3900.0,3470.0,3575.0],["20261214",3605.0,3800.0,3515.0,3625.0],["20261215",3665.0,3670.0,3110.0,3325.0]],"253590":[["20261130",11400.0,12400.0,11240.0,12260.0],["20261201",12280.0,13070.0,11970.0,12540.0],["20261202",12660.0,13090.0,12120.0,12160.0],["20261203",12330.0,13030.0,12240.0,12920.0],["20261204",13050.0,14910.0,12710.0,13140.0],["20261207",13440.0,13730.0,12100.0,12320.0],["20261208",11700.0,12870.0,11660.0,12270.0],["20261209",12010.0,12260.0,11780.0,12070.0],["20261210",12750.0,13150.0,11700.0,12160.0],["20261211",11500.0,11920.0,10920.0,11900.0],["20261214",11960.0,12130.0,11680.0,11760.0],["20261215",11740.0,12160.0,11410.0,12080.0]],"271160":[["20261130",5420.0,5850.0,5280.0,5380.0],["20261201",5450.0,6940.0,5450.0,6940.0],["20261202",7470.0,7890.0,6460.0,6610.0],["20261203",6640.0,8370.0,6610.0,7740.0],["20261204",7880.0,9790.0,7850.0,8310.0],["20261207",8210.0,8580.0,6840.0,6910.0],["20261208",6720.0,8390.0,6650.0,7740.0],["20261209",7840.0,8550.0,7620.0,7940.0],["20261210",8140.0,8300.0,7330.0,7530.0],["20261211",7230.0,7400.0,6570.0,6740.0],["20261214",6830.0,7110.0,6530.0,6580.0],["20261215",6510.0,7740.0,6500.0,7100.0]],"277810":[["20261130",565000.0,593000.0,549000.0,577000.0],["20261201",561000.0,600000.0,558000.0,589000.0],["20261202",587000.0,600000.0,553000.0,558000.0],["20261203",570000.0,599000.0,563000.0,594000.0],["20261204",591000.0,591000.0,505000.0,513000.0],["20261207",536000.0,550000.0,510000.0,522000.0],["20261208",508000.0,522000.0,490500.0,519000.0],["20261209",516000.0,542000.0,510000.0,529000.0],["20261210",564000.0,582000.0,532000.0,555000.0],["20261211",529000.0,561000.0,521000.0,560000.0],["20261214",580000.0,588000.0,555000.0,564000.0],["20261215",569000.0,614000.0,563000.0,610000.0]],"298380":[["20261130",47550.0,50600.0,46750.0,50500.0],["20261201",49900.0,53000.0,47850.0,48800.0],["20261202",48000.0,50100.0,46350.0,46600.0],["20261203",49000.0,49700.0,47050.0,48050.0],["20261204",48150.0,49300.0,44200.0,44850.0],["20261207",46600.0,50500.0,44700.0,46100.0],["20261208",43700.0,50200.0,39350.0,50200.0],["20261209",48600.0,50400.0,46350.0,47950.0],["20261210",48700.0,50200.0,45850.0,46700.0],["20261211",44150.0,45300.0,41650.0,43450.0],["20261214",43000.0,54800.0,43000.0,53700.0],["20261215",53700.0,54900.0,48850.0,52900.0]],"304100":[["20261130",11810.0,12220.0,11720.0,12200.0],["20261201",12310.0,12500.0,12210.0,12450.0],["20261202",12460.0,12610.0,12100.0,12220.0],["20261203",12460.0,13270.0,12290.0,13140.0],["20261204",13370.0,13540.0,12310.0,12550.0],["20261207",12760.0,13310.0,12550.0,13280.0],["20261208",15970.0,16840.0,14910.0,16840.0],["20261209",17820.0,17890.0,15600.0,15870.0],["20261210",15560.0,17140.0,15450.0,17130.0],["20261211",16780.0,19320.0,16050.0,18410.0],["20261214",18900.0,19450.0,17600.0,19320.0],["20261215",18670.0,19000.0,18020.0,18230.0]],"356680":[["20261130",14690.0,18550.0,14680.0,18550.0],["20261201",18800.0,20550.0,18740.0,19650.0],["20261202",20000.0,20500.0,19260.0,20000.0],["20261203",21300.0,25850.0,20750.0,25850.0],["20261204",31200.0,33600.0,30150.0,31650.0],["20261207",31900.0,35550.0,30500.0,34000.0],["20261208",32100.0,33300.0,28950.0,32600.0],["20261209",31000.0,33850.0,28450.0,28450.0],["20261210",29000.0,30950.0,27700.0,30050.0],["20261211",29050.0,30700.0,27800.0,28900.0],["20261214",29750.0,34500.0,29600.0,31600.0],["20261215",31800.0,32150.0,27800.0,29800.0]],"420610":[["20261130",7260.0,8100.0,7190.0,8070.0],["20261201",8080.0,9000.0,7870.0,8050.0],["20261202",8100.0,8490.0,7730.0,7810.0],["20261203",7960.0,8670.0,7790.0,8360.0],["20261204",8500.0,8920.0,7500.0,7620.0],["20261207",7780.0,8400.0,7250.0,8100.0],["20261208",7940.0,8330.0,7250.0,8130.0],["20261209",8150.0,8150.0,7680.0,7750.0],["20261210",7880.0,8130.0,7600.0,7800.0],["20261211",7700.0,10280.0,7360.0,10280.0],["20261214",11100.0,11500.0,10100.0,10720.0],["20261215",10740.0,13740.0,10610.0,12630.0]],"437730":[["20261130",69200.0,74800.0,65400.0,69400.0],["20261201",68100.0,71900.0,67400.0,69300.0],["20261202",72300.0,72300.0,65700.0,66500.0],["20261203",68700.0,70400.0,67100.0,69000.0],["20261204",69000.0,69000.0,60200.0,61200.0],["20261207",62700.0,64600.0,59300.0,61400.0],["20261208",60700.0,61700.0,59100.0,60700.0],["20261209",63500.0,69800.0,62000.0,66900.0],["20261210",69300.0,84800.0,69100.0,83000.0],["20261211",80500.0,84100.0,79600.0,83000.0],["20261214",82700.0,83800.0,78300.0,83200.0],["20261215",85000.0,87700.0,81400.0,87000.0]],"439960":[["20261130",6050.0,6370.0,5760.0,5870.0],["20261201",5830.0,7280.0,5610.0,6510.0],["20261202",6560.0,6650.0,6050.0,6180.0],["20261203",6160.0,7070.0,6100.0,6590.0],["20261204",6600.0,6600.0,5850.0,6060.0],["20261207",6170.0,6480.0,5630.0,5750.0],["20261208",5700.0,6520.0,5570.0,6100.0],["20261209",6230.0,6930.0,6050.0,6240.0],["20261210",6460.0,6580.0,6020.0,6280.0],["20261211",6000.0,6450.0,5900.0,6100.0],["20261214",6210.0,6250.0,5900.0,5980.0],["20261215",5940.0,6040.0,5650.0,6030.0]],"448900":[["20261130",62600.0,66200.0,60500.0,63400.0],["20261201",60700.0,63700.0,60100.0,62700.0],["20261202",63000.0,65300.0,59800.0,60800.0],["20261203",61100.0,62600.0,59300.0,61400.0],["20261204",60600.0,60600.0,52700.0,54200.0],["20261207",56000.0,58400.0,54000.0,56800.0],["20261208",56100.0,58200.0,54400.0,57800.0],["20261209",57600.0,61500.0,56400.0,59100.0],["20261210",65500.0,76100.0,65200.0,69800.0],["20261211",68000.0,92000.0,67500.0,84500.0],["20261214",83600.0,83800.0,79700.0,83700.0],["20261215",83500.0,86900.0,80800.0,86400.0]],"452190":[["20261130",3920.0,4225.0,3920.0,4185.0],["20261201",4145.0,5030.0,4090.0,4750.0],["20261202",4735.0,5020.0,4505.0,4540.0],["20261203",4600.0,5060.0,4585.0,4850.0],["20261204",4900.0,5820.0,4790.0,5240.0],["20261207",5270.0,5430.0,4905.0,5290.0],["20261208",5170.0,5520.0,5060.0,5270.0],["20261209",5180.0,5190.0,4915.0,4955.0],["20261210",5140.0,5380.0,4935.0,5140.0],["20261211",4930.0,5160.0,4860.0,4960.0],["20261214",4990.0,5090.0,4955.0,5020.0],["20261215",4955.0,5160.0,4830.0,5100.0]],"456010":[["20261130",21150.0,23200.0,21100.0,23200.0],["20261201",23600.0,29500.0,22850.0,28450.0],["20261202",28600.0,29700.0,26350.0,26950.0],["20261203",31000.0,36000.0,29100.0,36000.0],["20261204",38000.0,44650.0,32500.0,33700.0],["20261207",35200.0,40550.0,34100.0,39500.0],["20261208",36650.0,37850.0,34100.0,36650.0],["20261209",34900.0,36250.0,31350.0,32950.0],["20261210",34750.0,35600.0,31300.0,34550.0],["20261211",32700.0,34500.0,30300.0,30300.0],["20261214",31200.0,33050.0,30300.0,31300.0],["20261215",34000.0,34950.0,30300.0,33600.0]],"471800":[["20261130",11910.0,12260.0,11200.0,11370.0],["20261201",11300.0,14440.0,11100.0,13190.0],["20261202",13450.0,13790.0,11850.0,12050.0],["20261203",12120.0,15820.0,12090.0,15820.0],["20261204",15860.0,16900.0,13600.0,14350.0],["20261207",14750.0,14930.0,13140.0,14180.0],["20261208",14600.0,17800.0,14470.0,17380.0],["20261209",17660.0,22450.0,16940.0,20550.0],["20261210",20500.0,21050.0,18650.0,19670.0],["20261211",18910.0,20750.0,18330.0,18850.0],["20261214",19360.0,20500.0,18050.0,20400.0],["20261215",20900.0,26200.0,19700.0,23600.0]],"486990":[["20261130",13400.0,13920.0,13310.0,13920.0],["20261201",13830.0,15890.0,13110.0,15100.0],["20261202",15130.0,15130.0,14100.0,14120.0],["20261203",14400.0,15270.0,14390.0,15160.0],["20261204",15160.0,15480.0,13890.0,14170.0],["20261207",14210.0,14450.0,13700.0,13960.0],["20261208",15000.0,15370.0,14110.0,14760.0],["20261209",15070.0,15090.0,14530.0,14680.0],["20261210",15100.0,15390.0,14750.0,15170.0],["20261211",14250.0,16910.0,14060.0,16830.0],["20261214",17340.0,18240.0,16670.0,17550.0],["20261215",19700.0,21350.0,18310.0,18840.0]],"488280":[["20261130",9470.0,10950.0,9470.0,10800.0],["20261201",10880.0,11590.0,10560.0,11280.0],["20261202",11300.0,11570.0,10810.0,11240.0],["20261203",11360.0,14280.0,11360.0,13550.0],["20261204",13610.0,14170.0,11900.0,12310.0],["20261207",12540.0,13780.0,12320.0,13560.0],["20261208",12600.0,12980.0,11600.0,12880.0],["20261209",12890.0,16460.0,12460.0,15820.0],["20261210",15740.0,17870.0,15210.0,17310.0],["20261211",17050.0,17710.0,16730.0,17420.0],["20261214",17310.0,20300.0,17310.0,18850.0],["20261215",18940.0,19150.0,17080.0,17970.0]]},"legend":"\n<p><b>2026년 12월 1일~15일</b> 위너스 리딩방(<b>종가반</b>·<b>방송반</b>) 기록입니다. 카톡 내보내기에서 추천 일시·종목·매수가·1·2·3차 매도가를 뽑고, 네이버 증권 일봉(고가·저가·종가)으로 도달 여부를 대조했습니다. 현재가는 <b>2026-12-15 종가</b>입니다.</p>\n<h3>이번에 새로 반영한 것 (12/9 오후~12/15 방송반)</h3>\n<ul>\n<li>방송반 카톡을 <b>12월 15일 22:14</b>까지 새로 받아, 12/9 오후부터 12/15까지의 매수 사인·취소·매도 완료 공지를 모두 넣었습니다. 이전 판은 12/9 오전 10:14까지만 있어 12/10~12/15 방송반이 비어 있었습니다.</li>\n<li>리딩자가 <b>12/9 15:28</b>에 \"앞으로 보유 종목 리스트는 공지하지 않고 <b>매도된 것만</b> 올리겠다\"고 했습니다. 그래서 12/10·12/11·12/14·12/15의 <b>매도 완료 종목</b> 공지를 그 종목의 매도로 처리했습니다.</li>\n<li>12/14 14:08 <b>미래에셋벤처투자 정리</b> 공지(현재가 2만 원)를 반영해 12/3 매수분을 손실 확정으로 바꿨습니다.</li>\n<li>12/15 14:20 \"오늘부터 <b>방송반 종목 매수사인은 행복방에서만</b>\" 공지 — 그 뒤 방송반 매수 사인은 이 내보내기에 없습니다.</li>\n<li><b>시가반(행복반)</b>은 이번 내보내기에 대화가 없습니다. 12/15 \"행복반 새로 개설, 시초가 추천은 새 행복반에서\" 공지만 확인되어 <b>시가반 자료는 비어 있습니다</b>.</li>\n</ul>\n<h3>검색식반 (자동매매) — 틀만 만들어 둔 상태</h3>\n<ul>\n<li>방식은 다른 방과 같지만 <b>매수·매도가 기본 자동매매</b>입니다. 시초가에 매수되고 <b>+2.5% 익절</b>, <b>−10.0% 손절</b>, 둘 다 닿지 않으면 <b>그날 종가청산</b>입니다(트레일링 스탑은 아직 쓰지 않음).</li>\n<li>하루 <b>2종목</b>이 기준이고 <b>미포착일</b>도 있습니다. 앱에서는 2종목으로 막지 않고 여분을 직접 더할 수 있게 열어 두었습니다.</li>\n<li>실제 포착·체결 내역은 아직 넣지 않았고, <b>12/15 삼성전자 시초가 174,500원 1건만 샘플</b>입니다(샘플 표기). 그날 고가 176,400원으로 +2.5%(178,863원) 미달, 저가 169,400원으로 −10%(157,050원) 미달 → <b>종가 172,000원 청산 −1.43%</b>.</li>\n<li>종목별로 <b>익절 기준(%)·손절 기준(%)·종가청산 여부·실매수금액</b>을 카드의 ✎ 수정에서 바꿀 수 있습니다.</li>\n</ul>\n\n<h3>매수·매도 계산</h3>\n<ul>\n<li>종가반은 공지된 <b>매수가(그날 종가)</b>에 매수한 것으로 보고, <b>다음 거래일부터</b> 판정합니다.</li>\n<li>1·2·3차 매도가는 공지 가격을 그대로 쓰고 비중은 공지된 <b>50% / 30% / 20%</b>입니다. 1차 도달 후 2차 미도달 상태에서 종가가 1차 가격을 이탈하면 <b>잔여를 1차 가격에 정리</b>한 것으로 계산합니다(리딩자 공지 규칙).</li>\n<li>목표가 공지가 없는 <b>방송반 단타·매집주</b>는 위의 <b>기본 익절 기준(+2.5% 또는 +3.0%)</b>에 100% 매도한 것으로 봅니다. 위쪽 전환 버튼으로 바꿔 볼 수 있습니다.</li>\n<li>방송반은 장중 매수라 <b>매수 당일은 종가로만</b> 확정하고(장중 고가·저가는 매수 시각 이전일 수 있음), 다음 날부터는 고가·저가로 판정합니다.</li>\n<li>리딩자가 <b>매도·정리·매도 완료</b>를 공지한 건은 그 공지를 우선합니다. 체결가가 공지에 없으면 그날 종가(또는 다음날 시가)를 씁니다.</li>\n<li><b>공격형</b> 종목(12/9 매드업·지니언스 등)은 사진으로만 안내되고 \"매수·매도 완전 자율\"이라 집계에서 뺐습니다.</li>\n<li>수익금은 종목당 <b>100만 원(또는 각 종목에 적은 실매수금액)</b> 기준입니다. 여러 종목을 합친 값이라 계좌 전체 수익률과는 다릅니다.</li>\n</ul>\n<h3>표시 약속</h3>\n<ul>\n<li><b>*</b> = 카톡에 매도 공지가 없어 시세(일봉)로 판정한 건. 표시가 없으면 카톡 공지로 확인된 건입니다.</li>\n<li>승률은 <b>청산이 끝난 건(익절·손절)</b> 중 수익으로 끝난 비율입니다. 홀딩은 승률에서 뺍니다.</li>\n<li>카드 오른쪽 <b>✎ 수정</b>을 누르면 그 종목만 실매수금액·수익률을 직접 넣을 수 있습니다. 상단 <b>＋ 추천주 추가</b>로 새 종목을 넣고, <b>🎤 말로 추가</b>는 입력창을 열어 말로 시킬 수 있습니다.</li>\n</ul>\n<h3>이번 달 집계 (12/1~12/15, 73건)</h3>\n<ul>\n<li>전체 실현 <b>+129.58%</b> · 평가 <b>-109.73%</b> · 합계 <b>+198,449원</b> · 승률 <b>86.9%</b> (53승 8패) — 기본 +2.5% 기준</li>\n<li>종가반 <b>13건</b> · 실현 +21.04% · 평가 -6.08% · 합계 <b>+149,608원</b> · 승률 80.0% (8승 2패)</li>\n<li>방송반 <b>59건</b> · 실현 +109.97% · 평가 -103.65% · 합계 <b>+63,168원</b> · 승률 90.0% (45승 5패)</li>\n<li>기본 +3.0% 기준 · 실현 <b>+139.11%</b> · 평가 <b>-144.33%</b> · 합계 <b>-52,204원</b></li>\n<li>아직 매도 공지가 없어 <b>12/15 종가로 평가</b>한 건: 12/15 엔키화이트햇(73,800원) · 12/08 휴림로봇(8,000원) · 12/03 레인보우로보틱스(600,000원) · 12/02 비나텍(130,900원) · 12/03 엘리스(66,100원) · 12/04 네오셈(14,300원) · 12/04 하나에어로(8,800원) · 12/09 한컴위드(7,500원) · 12/14 한국정보통신(12,500원) · 12/15 노타(19,900원) · 12/15 매드업(15,350원) · 12/15 인텔리빅스(12,850원)</li>\n</ul>\n","need":[{"date":"12/01","name":"종가반 비나텍 목표가","reason":"1·2·3차 매도가 공지가 없습니다(리딩자가 \"어제 모르고 넘어갔다\"고 12/2에 정정). 매도 공지로만 정산"},{"date":"12/14","name":"종가반 추천 없음","reason":"\"12월14일 종가추천주는 하루 패스\" — 후보 4종만 공지되고 최종 추천은 없음"},{"date":"12/02","name":"대원전선","reason":"9,850원 매수 걸기만 있고 체결·취소·보유 언급이 없음"},{"date":"12/03","name":"KBI메탈","reason":"5,080원 주문 → 15:04 \"매수주문 취소\""},{"date":"12/04","name":"지니언스","reason":"51,000원 주문 → 14:00 \"지니언스 취소\""},{"date":"12/04","name":"동양고속","reason":"41,200원 주문 → 14:24 \"매수취소\" (14:41 \"축하합니다\")"},{"date":"12/07","name":"지니언스","reason":"61,000원 주문 → 10:29 \"취소\""},{"date":"12/07","name":"에스피지","reason":"94,000원 주문 → 10:34 \"매수 취소\""},{"date":"12/07","name":"한국전자인증(4,440원)","reason":"4,440원 주문 → 13:35 \"취소\""},{"date":"12/07","name":"에스피소프트","reason":"6,750/6,800원 주문 → 14:24 \"취소\""},{"date":"12/09","name":"매드업·지니언스 (공격형)","reason":"09:02·09:09 \"공격형\" — 가격 없이 사진으로만 안내(공격형은 매수·매도 자율, 매도 완료 목록에서도 제외)"},{"date":"12/09","name":"삼현(66,300원)","reason":"10:31 주문 → 13:10 \"삼현은 그냥 취소하겠습니다\""},{"date":"12/09","name":"코오롱티슈진","reason":"10,230 → 9,850 → 10,110원 주문 → 14:25 \"코오롱 티슈진 취소합니다\""},{"date":"12/09","name":"에스투더블유(15,720원)","reason":"13:38~13:45 주문 → 13:56 \"에스투더블유 취소\""},{"date":"12/09","name":"빅웨이브로보틱스(23,800원)","reason":"10:03·10:14 주문 → 13:45 \"빅웨이브 취소\" (오후 24,800원 주문으로 대체)"},{"date":"12/10","name":"에스투더블유(16,000원)","reason":"09:43 주문 → 10:00 \"에스투더블유 취소\""},{"date":"12/10","name":"지니언스(69,400원)","reason":"10:16 주문 → 14:10 \"지니언스 취소\""},{"date":"12/11","name":"화신정공(3,430·3,585원)","reason":"3,430원 주문은 10:38 취소, 3,585원 주문은 15:16 \"수비형 다취소\" (3,595원분만 유효)"},{"date":"12/11~12/15","name":"삼현·빅웨이브로보틱스 중복 매수분","reason":"삼현(12/11 81,200·12/14 82,000), 빅웨이브로보틱스(12/9·12/11·12/14) 매수는 각각 확인되나 매도 완료 공지는 종목당 1회뿐 — 몇 차분이 팔렸는지 카톡에 없음"},{"date":"12/15","name":"코나아이(30,000원)","reason":"14:07 \"30,000원 매수 주문 걸어두세요\" — 그 뒤 코나아이는 27,750원 시가에서 34,450원까지 올라 마감해 30,000원 체결은 확인되지 않음(14:20 매수사인도 행복반으로 이동). 집계에서 제외"},{"date":"12/15 14:20~","name":"방송반 신규 매수사인","reason":"리딩자가 \"오늘부터 방송반 종목 매수사인은 행복방에서만\" 이라고 공지 — 이 내보내기에는 14:20 이후 매수사인이 없음"},{"date":"검색식반","name":"자동매매 내역 없음(샘플만)","reason":"검색식반은 틀만 만들어 두었습니다. 하루 2종목 자동매매(시초가 매수 · +2.5% 익절 · −10.0% 손절 · 미달 시 종가청산)이고 미포착일도 있어, 실제 포착·체결 내역을 받으면 그대로 채웁니다. 지금은 12/15 삼성전자 시초가 매수 1건만 샘플로 들어 있습니다."},{"date":"시가반(행복반)","name":"시가반 전체","reason":"이번 내보내기에는 시가반(행복반) 대화가 없고, 12/15 \"행복반 단체방 새로 개설·시초가 추천은 새 행복반에서\" 공지만 확인됨 — 대화 내보내기 미수신"},{"date":"12/09 15:28~","name":"방송반 최종 보유 목록","reason":"리딩자가 보유 목록 공지를 중단하고 매도 완료 종목만 올리기로 함 — 12/10 이후 잔여 보유분은 매도 공지가 없으면 종가로 평가"},{"date":"12/15","name":"인텔리빅스·노타·매드업 등 당일 판정","reason":"당일 매수 직후 \"성공·수익권\" 공지가 있어도 매수 시각 이후 고가를 알 수 없어 종가 기준으로 계산(실제 매도가는 더 높을 수 있음)"}]};
+
+/* ── 저장 ── */
+const LSK = 'winners12:';
+const SSK = 'winners12s:';
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const ssGet = (k, d) => { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const DEFAULT_AMOUNT = 1000000;
+
+/* ── 평가 엔진 ── */
+/* ── 날짜 (12/01 · 2026-12-01 · 2026/12/01 모두 호환) ── */
+const DATA_YEAR = 2026;
+const pad2 = v => String(v).padStart(2, '0');
+function ymdOf(ds) {
+  const s = String(ds == null ? '' : ds).trim();
+  if (/^\d{8}$/.test(s)) return s;
+  let m = s.match(/(\d{4})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{1,2})/);
+  if (m) return m[1] + pad2(m[2]) + pad2(m[3]);
+  m = s.match(/(\d{1,2})\s*[-\/.]\s*(\d{1,2})/);
+  if (m) return String(DATA_YEAR) + pad2(m[1]) + pad2(m[2]);
+  return '';
+}
+const FD = y => { const s = String(y || ''); return s.length >= 8 ? s.slice(4, 6) + '/' + s.slice(6, 8) : s; };
+const isoOf = y => { const s = String(y || ''); return s.length >= 8 ? s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8) : ''; };
+const monthOf = ds => { const y = ymdOf(ds); return y ? y.slice(0, 4) + '-' + y.slice(4, 6) : ''; };
+const mdLabel = ds => { const y = ymdOf(ds); return y ? (+y.slice(4, 6)) + '월 ' + (+y.slice(6, 8)) + '일' : String(ds == null ? '' : ds); };
+const shortDate = ds => { const y = ymdOf(ds); return y ? FD(y) : String(ds == null ? '' : ds); };
+const barsOf = code => (DATA.bars[code] || []);
+const lastBar = code => { const b = barsOf(code); return b.length ? b[b.length - 1] : null; };
+const barOn = (code, y) => barsOf(code).find(b => b[0] === y) || null;
+
+function evaluate(e, rule) {
+  const bars = barsOf(e.code), buy = +e.buy || 0;
+  const out = { status: '홀딩', src: 'market', real: 0, hold: 0, stages: [], exit: null, ambig: false, cur: null, curDate: null };
+  const mkStages = () => (e.targets && e.targets.length)
+    ? e.targets.map((p, i) => ({ price: +p, w: ([.5, .3, .2][i] != null ? [.5, .3, .2][i] : 0), hit: null, kind: '공지' }))
+    : [];
+
+  // 사용자가 넣은 수익률이 있으면 그것이 우선
+  if (e.rate !== '' && e.rate != null && !isNaN(+e.rate)) {
+    const rate = +e.rate / 100;
+    const st = (e.status && e.status !== 'auto') ? e.status : (rate >= 0 ? '익절' : '손절');
+    out.status = st; out.src = 'manual'; out.stages = mkStages();
+    if (st === '홀딩' || st === '부분익절') out.hold = rate; else out.real = rate;
+    out.cur = bars.length ? lastBar(e.code)[4] : null;
+    return out;
+  }
+  // 상태만 직접 지정
+  if (e.status && e.status !== 'auto') {
+    let rate = 0;
+    if (bars.length && buy) rate = lastBar(e.code)[4] / buy - 1;
+    out.status = e.status; out.src = 'manual'; out.stages = mkStages();
+    if (e.status === '홀딩' || e.status === '부분익절') out.hold = rate; else out.real = rate;
+    out.cur = bars.length ? lastBar(e.code)[4] : null;
+    return out;
+  }
+  if (!bars.length || !buy) { out.status = '미확정'; out.stages = mkStages(); return out; }
+
+  const cur = lastBar(e.code)[4], curDate = lastBar(e.code)[0];
+  const buyYmd = ymdOf(e.date);
+  const closeBuy = e.room === '종가반';
+  const ruleE = (e.tp !== '' && e.tp != null && !isNaN(+e.tp)) ? (+e.tp / 100) : rule;
+  const stopPx = (+e.stop > 0) ? +e.stop
+    : ((e.sl !== '' && e.sl != null && !isNaN(+e.sl) && buy) ? Math.round(buy * (1 - (+e.sl) / 100)) : null);
+  const win = bars.filter(b => closeBuy ? b[0] > buyYmd : b[0] >= buyYmd);
+
+  let stages = (e.targets && e.targets.length)
+    ? e.targets.map((p, i) => ({ price: +p, w: ([.5, .3, .2][i] != null ? [.5, .3, .2][i] : 0), kind: '공지', hit: null, ambig: false }))
+    : [{ price: Math.round(buy * (1 + ruleE)), w: 1, kind: '기본', hit: null, ambig: false }];
+
+  stages.forEach(st => {
+    for (const b of win) {
+      const today = b[0] === buyYmd;
+      const ref = closeBuy ? b[2] : (today ? b[4] : b[2]);
+      if (ref >= st.price) { st.hit = b[0]; break; }
+      if (!closeBuy && today && b[2] >= st.price) { st.ambig = true; continue; }
+    }
+  });
+
+  let stopHit = null, stopAmbig = false;
+  if (stopPx) {
+    for (const b of win) {
+      const today = b[0] === buyYmd;
+      const ref = (today && !closeBuy) ? b[4] : b[3];
+      if (ref <= stopPx) { stopHit = b[0]; break; }
+      if (!closeBuy && today && b[3] <= stopPx) { stopAmbig = true; continue; }
+    }
+  }
+
+  const settle = (price, date, tag, verdict, src) => {
+    let rem = 1, real = 0;
+    const useStages = !!(e.targets && e.targets.length);
+    stages.forEach(st => {
+      const ok = useStages && st.hit && date && st.hit <= date && st.price <= price;
+      if (ok) { real += st.w * (st.price / buy - 1); rem -= st.w; } else st.hit = null;
+    });
+    real += rem * (price / buy - 1);
+    return { status: verdict, src, real, hold: 0, stages, exit: { date, price, tag, verdict, src }, ambig: stopAmbig, cur, curDate };
+  };
+
+  const ce = e.chatExit;
+  if (ce) {
+    let px = ce.price;
+    if (px == null) { const b = barOn(e.code, ymdOf(ce.date)); px = b ? (ce.priceSrc === '다음날시가' ? b[1] : b[4]) : cur; }
+    let v = ce.verdict;
+    if (v === '청산' || v === '정리') v = px >= buy ? '익절' : '손절';
+    const r = settle(px, ymdOf(ce.date), ce.tag, v, 'chat');
+    r.exit.time = ce.time; r.exit.priceSrc = ce.priceSrc;
+    return r;
+  }
+
+  const firstHit = stages.filter(s => s.hit).map(s => s.hit).sort()[0] || null;
+  if (stopHit && (!firstHit || stopHit <= firstHit)) return settle(stopPx, stopHit, '공지 손절가 이탈', '손절', 'market');
+
+  if (closeBuy && e.targets && e.targets.length > 1) {
+    for (let i = 1; i < stages.length; i++) {
+      const prev = stages[i - 1], nxt = stages[i];
+      if (prev.hit && !nxt.hit) {
+        const b = bars.find(x => x[0] > prev.hit && x[4] < prev.price);
+        if (b) {
+          let real = stages.filter(s => s.hit).reduce((a, s) => a + s.w * (s.price / buy - 1), 0);
+          const wRem = stages.filter(s => !s.hit).reduce((a, s) => a + s.w, 0);
+          real += wRem * (prev.price / buy - 1);
+          stages.forEach(s => { if (!s.hit) { s.hit = b[0]; s.forced = prev.price; } });
+          return { status: real > 0 ? '익절' : '손절', src: 'market', real, hold: 0, stages,
+            exit: { date: b[0], price: prev.price, tag: (i + 1) + '차 미도달 → ' + i + '차 이탈, 잔여 정리(공지 규칙)', verdict: '익절', src: 'market' },
+            ambig: false, cur, curDate };
+        }
+        break;
+      }
+    }
+  }
+
+  if (e.dayClose) {
+    const dbar = win.find(b => b[0] === buyYmd) || win[0];
+    if (dbar) return settle(dbar[4], dbar[0], '종가청산(익절·손절 미달)', dbar[4] >= buy ? '익절' : '손절', 'rule');
+  }
+
+  const rem = 1 - stages.filter(s => s.hit).reduce((a, s) => a + s.w, 0);
+  const real = stages.filter(s => s.hit).reduce((a, s) => a + s.w * (s.price / buy - 1), 0);
+  const hold = rem * (cur / buy - 1);
+  out.status = rem <= 1e-6 ? '익절' : (rem < 0.999 ? '부분익절' : '홀딩');
+  out.real = real; out.hold = hold; out.stages = stages; out.cur = cur; out.curDate = curDate;
+  out.ambig = stages.some(s => s.ambig) || stopAmbig;
+  return out;
+}
+
+/* ── 상태 ── */
+const state = {
+  fs: lsGet(LSK + 'fs', 'normal'),
+  rule: ssGet(SSK + 'rule', 0.025),
+  basis: ssGet(SSK + 'basis', 'fixed'),
+  room: ssGet(SSK + 'room', '전체'),
+  period: normPeriod(ssGet(SSK + 'period', null)),
+  filter: '전체',
+  q: '',
+  open: {}
+};
+
+/* ── 기간 조회 ── */
+function normPeriod(p) {
+  p = (p && typeof p === 'object') ? p : {};
+  const mode = ['all', 'month', 'range'].indexOf(p.mode) >= 0 ? p.mode : 'all';
+  return {
+    mode,
+    month: /^\d{4}-\d{2}$/.test(p.month || '') ? p.month : '',
+    from: /^\d{4}-\d{2}-\d{2}$/.test(p.from || '') ? p.from : '',
+    to: /^\d{4}-\d{2}-\d{2}$/.test(p.to || '') ? p.to : ''
+  };
+}
+function periodLabel() {
+  const p = state.period;
+  if (p.mode === 'month' && p.month) return p.month.slice(0, 4) + '년 ' + (+p.month.slice(5, 7)) + '월';
+  if (p.mode === 'range') {
+    const a = p.from ? FD(ymdOf(p.from)) : '', b = p.to ? FD(ymdOf(p.to)) : '';
+    if (a && b) return a + '~' + b;
+    return (a || b) ? ((a || b) + ' 이후') : '';
+  }
+  return '';
+}
+function periodTag() {
+  const p = state.period;
+  if (p.mode === 'month' && p.month) return p.month;
+  if (p.mode === 'range') return (p.from || 'start') + '~' + (p.to || 'end');
+  return '전체';
+}
+function inPeriod(e) {
+  const p = state.period;
+  if (p.mode === 'all') return true;
+  const y = ymdOf(e && e.date);
+  if (!y) return false;
+  if (p.mode === 'month') return !!p.month && y.slice(0, 6) === p.month.replace('-', '');
+  const a = p.from ? ymdOf(p.from) : '', b = p.to ? ymdOf(p.to) : '';
+  if (!a && !b) return true;
+  const lo = a && b ? (a < b ? a : b) : (a || b);
+  const hi = a && b ? (a < b ? b : a) : (a || b);
+  return y >= lo && y <= hi;
+}
+function allDates() { return merged().map(e => ymdOf(e.date)).filter(Boolean).sort(); }
+function ensureRange() {
+  const p = state.period, ds = allDates();
+  if (!p.from) p.from = p.month ? p.month + '-01' : (ds.length ? isoOf(ds[0]) : '');
+  if (!p.to) p.to = ds.length ? isoOf(ds[ds.length - 1]) : (p.from || '');
+  if (p.from && p.to && p.from > p.to) { const s = p.from; p.from = p.to; p.to = s; }
+}
+function renderPeriodBar(all) {
+  const box = document.getElementById('periodChips');
+  if (!box) return;
+  const sc = document.getElementById('periodScroll');
+  const keep = sc ? sc.scrollLeft : 0;
+  const p = state.period, set = new Set();
+  (all || []).forEach(e => { const m = monthOf(e.date); if (m) set.add(m); });
+  if (p.month) set.add(p.month);
+  const months = [...set].sort().reverse();
+  let h = `<button class="pchip" data-period="all" aria-pressed="${p.mode === 'all'}">전체</button>`;
+  h += months.map(m => `<button class="pchip mono" data-period="month" data-month="${m}" aria-pressed="${p.mode === 'month' && p.month === m}">${m}</button>`).join('');
+  h += `<button class="pchip" data-period="range" aria-pressed="${p.mode === 'range'}">기간 설정</button>`;
+  box.innerHTML = h;
+  const d = document.getElementById('pDates');
+  const wasHidden = d ? d.hidden : true;
+  if (d) d.hidden = p.mode !== 'range';
+  if (sc) sc.scrollLeft = (p.mode === 'range') ? (wasHidden ? sc.scrollWidth : keep) : 0;
+}
+function syncPeriodInputs() {
+  const f = document.getElementById('pFrom'), t = document.getElementById('pTo');
+  if (f) f.value = state.period.from || '';
+  if (t) t.value = state.period.to || '';
+}
+
+const baseEntries = () => DATA.entries;
+function userAdds() {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(LSK + 'add:')) { const v = lsGet(k, null); if (v) out.push(v); }
+  }
+  return out;
+}
+function merged() {
+  return baseEntries().map(e => {
+    const ov = lsGet(LSK + 'ov:' + e.id, null);
+    return ov ? Object.assign({}, e, ov, { edited: true }) : e;
+  }).concat(userAdds().map(u => Object.assign({}, u, { user: true, edited: true })));
+}
+
+/* ── 포맷 ── */
+const nf = new Intl.NumberFormat('ko-KR');
+const won = v => (v > 0 ? '+' : v < 0 ? '−' : '') + nf.format(Math.abs(Math.round(v))) + '원';
+const pct = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v * 100).toFixed(2) + '%';
+const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const dowOf = ds => { const y = ymdOf(ds); return y ? WD[new Date(+y.slice(0, 4), +y.slice(4, 6) - 1, +y.slice(6, 8)).getDay()] : ''; };
+const amountOf = e => { const a = +e.amount || DEFAULT_AMOUNT; return state.basis === 'real' ? a : DEFAULT_AMOUNT; };
+const money = (rate, e) => rate * amountOf(e);
+
+/* ── 렌더 ── */
+const ROOMS = ['전체', '종가반', '방송반', '시가반', '검색식반'];
+const FILTERS = ['전체', '익절', '부분익절', '홀딩', '손절'];
+
+function applyFs() {
+  document.documentElement.setAttribute('data-fs', state.fs === 'large' ? 'large' : 'normal');
+  const seg = document.getElementById('fsSeg');
+  if (seg) [...seg.querySelectorAll('button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.fs === state.fs));
+}
+document.getElementById('fsSeg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-fs]'); if (!b) return;
+  state.fs = b.dataset.fs; lsSet(LSK + 'fs', state.fs); applyFs();
+});
+applyFs();
+
+function render() {
+  const all = merged().map(e => Object.assign({}, e, { r: evaluate(e, state.rule) }));
+  const scoped = all.filter(inPeriod);
+  renderPeriodBar(all);
+
+  document.getElementById('tabs').innerHTML = ROOMS.map(r => {
+    const n = scoped.filter(e => r === '전체' || e.room === r).length;
+    return `<button class="tab" role="tab" aria-selected="${state.room === r}" data-room="${r}">${r}<span class="n">${n}</span></button>`;
+  }).join('');
+  document.getElementById('filters').innerHTML = FILTERS.map(f =>
+    `<button class="chip" aria-pressed="${state.filter === f}" data-filter="${f}">${f}</button>`).join('');
+  [...document.querySelectorAll('#ruleSeg button')].forEach(b => b.setAttribute('aria-pressed', +b.dataset.rule === state.rule));
+  [...document.querySelectorAll('#basisSeg button')].forEach(b => b.setAttribute('aria-pressed', b.dataset.basis === state.basis));
+
+  const inRoom = scoped.filter(e => state.room === '전체' || e.room === state.room);
+  const sumReal = inRoom.reduce((a, e) => a + money(e.r.real, e), 0);
+  const sumHold = inRoom.reduce((a, e) => a + money(e.r.hold, e), 0);
+  const total = sumReal + sumHold;
+  const cWin = inRoom.filter(e => e.r.status === '익절' || e.r.status === '부분익절').length;
+  const cHold = inRoom.filter(e => e.r.status === '홀딩' || e.r.status === '미확정').length;
+  const cLose = inRoom.filter(e => e.r.status === '손절').length;
+  const closed = inRoom.filter(e => ['익절', '손절'].includes(e.r.status));
+  const winCount = closed.filter(e => e.r.real > 0).length;
+  const loseCount = closed.filter(e => e.r.real <= 0).length;
+  const denom = inRoom.reduce((a, e) => a + amountOf(e), 0) || 1;
+
+  document.getElementById('sumLabel').textContent = (periodLabel() ? periodLabel() + ' · ' : '누적 수익 · ')
+    + (state.basis === 'real' ? '실매수금액 반영' : '종목당 100만 원');
+  const subEl = document.getElementById('periodSub');
+  if (subEl) subEl.textContent = (periodLabel() || '전체 기간') + ' · 리딩 기준';
+  const wEl = document.getElementById('sumWon');
+  wEl.textContent = won(total); wEl.className = 'won mono ' + cls(total);
+  const pEl = document.getElementById('sumPct');
+  pEl.textContent = pct(total / denom); pEl.className = 'pct mono ' + cls(total);
+  document.getElementById('sumReal').textContent = won(sumReal);
+  document.getElementById('sumReal').className = 'mono ' + cls(sumReal);
+  document.getElementById('sumHold').textContent = won(sumHold);
+  document.getElementById('sumHold').className = 'mono ' + cls(sumHold);
+  document.getElementById('sumWin').textContent = (winCount + loseCount) ? Math.round(winCount / (winCount + loseCount) * 100) + '%' : '–';
+  document.getElementById('cWin').textContent = cWin;
+  document.getElementById('cHold').textContent = cHold;
+  document.getElementById('cLose').textContent = cLose;
+  document.getElementById('cAll').textContent = inRoom.length + '건';
+  const t = Math.max(1, cWin + cHold + cLose);
+  document.getElementById('bars').innerHTML =
+    `<i class="w" style="width:${cWin / t * 100}%"></i><i class="h" style="width:${cHold / t * 100}%"></i><i class="l" style="width:${cLose / t * 100}%"></i>`;
+
+  const q = state.q.trim().toLowerCase();
+  let rows = inRoom.filter(e => {
+    const s = e.r.status;
+    if (state.filter === '익절' && s !== '익절') return false;
+    if (state.filter === '부분익절' && s !== '부분익절') return false;
+    if (state.filter === '홀딩' && !(s === '홀딩' || s === '미확정')) return false;
+    if (state.filter === '손절' && s !== '손절') return false;
+    if (!q) return true;
+    return [e.name, e.code, e.date, shortDate(e.date), mdLabel(e.date), e.time, e.note, e.evidence, e.room, e.kind, s,
+      (e.r.exit && e.r.exit.tag) || ''].join(' ').toLowerCase().includes(q);
+  });
+  rows.sort((a, b) => (ymdOf(b.date) + b.time).localeCompare(ymdOf(a.date) + a.time));
+
+  const list = document.getElementById('list');
+  if (!rows.length) {
+    list.innerHTML = state.room === '시가반'
+      ? `<div class="empty"><b>시가반 자료는 아직 없습니다</b>시가반(행복반) 카톡 내보내기가 오지 않아 비어 있습니다. 대화를 내보내 주시면 바로 채웁니다. 그 전까지 <b>+ 추천주 추가</b>로 직접 기록할 수 있습니다.</div>`
+      : `<div class="empty"><b>조건에 맞는 종목이 없습니다</b>${periodLabel() ? periodLabel() + ' 기간에 해당하는 종목이 없습니다. 기간을 바꾸거나 ' : ''}검색어·필터를 바꿔 보세요.</div>`;
+    return;
+  }
+  const groups = {};
+  rows.forEach(e => { const k = ymdOf(e.date) || String(e.date == null ? '' : e.date); (groups[k] = groups[k] || []).push(e); });
+  const dates = Object.keys(groups).sort((a, b) => String(b).localeCompare(String(a)));
+  list.innerHTML = dates.map(d => {
+    const g = groups[d];
+    const gt = g.reduce((a, e) => a + money(e.r.real + e.r.hold, e), 0);
+    return `<section class="daygroup">
+      <div class="dayhead">
+        <span class="d">${mdLabel(d)}</span>
+        <span class="w">${dowOf(d)}</span>
+        <span class="sum mono ${cls(gt)}">${won(gt)}</span>
+      </div>${g.map(card).join('')}</section>`;
+  }).join('');
+}
+
+function card(e) {
+  const r = e.r, total = r.real + r.hold;
+  const st = r.status;
+  const sCls = st === '익절' ? 's-win' : st === '손절' ? 's-stop' : st === '부분익절' ? 's-part' : 's-hold';
+  const pips = r.stages.length
+    ? r.stages.map((s, i) => {
+        const lbl = (r.stages.length > 1 ? (i + 1) + '차 ' : '목표 ') + nf.format(s.price);
+        return `<span class="pip ${s.hit ? 'hit' : ''} ${s.ambig ? 'amb' : ''}">${lbl}${s.hit ? ' ✓' : ''}</span>`;
+      }).join('')
+    : `<span class="pip amb">${e.rate ? '수익률 직접입력 ' + (+e.rate >= 0 ? '+' : '') + (+e.rate) + '%' : (e.status && e.status !== 'auto' ? '상태 직접지정 ' + e.status : '시세 없음')}</span>`;
+  const amt = amountOf(e);
+  const lastHit = r.stages.filter(s => s.hit).map(s => s.hit).sort().pop();
+  const exitLine = r.exit
+    ? `<div class="sub1">청산 <b>${r.exit.price ? nf.format(Math.round(r.exit.price)) + '원' : '—'}</b> · ${FD(r.exit.date)}${r.exit.time ? ' ' + r.exit.time : ''} · ${esc(r.exit.tag)}${r.exit.priceSrc ? ' (' + r.exit.priceSrc + ')' : ''}</div>`
+    : (st === '익절' && lastHit
+      ? `<div class="sub1">전량 익절 · 마지막 도달 <b>${FD(lastHit)}</b></div>`
+      : (r.cur && st !== '미확정' ? `<div class="sub1">현재가 <b>${nf.format(Math.round(r.cur))}</b> (${FD(r.curDate)} 종가)</div>` : ''));
+  const star = r.src === 'market' ? `<span class="star" title="카톡 매도 공지 없이 시세로 판정">*</span>` : '';
+  const mine = e.edited ? `<span class="tag mine" title="직접 수정한 종목">커스텀</span>` : '';
+  const amtTag = (+e.amount && +e.amount !== DEFAULT_AMOUNT && +e.amount !== 5000000) ? `<span class="tag">실매수 ${nf.format(+e.amount)}</span>` : '';
+  const open = state.open[e.id];
+  return `<article class="card ${open ? 'open' : ''} ${e.edited ? 'edited' : ''}" data-id="${e.id}">
+    <div class="card-head" data-toggle="${e.id}">
+      <div class="card-l">
+        <div class="line1">
+          <span class="hhmm mono">${e.time || '--:--'}</span>
+          <span class="tag room-${e.room}">${e.room}</span>
+          <span class="tag">${e.kind || '추천주'}</span>
+          ${star}${mine}${amtTag}
+        </div>
+        <h3 class="nm">${esc(e.name)} <span class="code">${e.code || ''}</span></h3>
+        <div class="sub1">매수 <b>${nf.format(+e.buy)}원</b> · ${mdLabel(e.date)}${e.stop ? ' · 손절 ' + nf.format(+e.stop) : ''}</div>
+        <div class="stages-row">${pips}</div>
+      </div>
+      <div class="card-r">
+        <span class="stamp ${sCls}">${st}</span>
+        <div class="pnl mono ${cls(total)}">${won(money(total, e))}</div>
+        <div class="pct2 mono">${pct(total)}${amt !== DEFAULT_AMOUNT ? ' · ' + nf.format(amt) : ''}</div>
+        <button class="mini-edit" data-edit="${e.id}">✎ 수정</button>
+      </div>
+    </div>${open ? detail(e, r, exitLine) : ''}</article>`;
+}
+
+function detail(e, r, exitLine) {
+  const amt = amountOf(e);
+  const manual = r.src === 'manual';
+  const rows = (manual ? [] : r.stages).map((s, i) => {
+    const nm = r.stages.length > 1 ? (i + 1) + '차' : '목표';
+    const hitTxt = s.hit ? (FD(s.hit) + (s.forced ? ' 정리' : ' 도달')) : (s.ambig ? '당일 변동(미확정)' : '미도달');
+    return `<tr><td>${nm}${s.kind === '기본' ? ' <span class="tag">기본기준</span>' : ''}</td>
+      <td class="r">${nf.format(s.price)}원</td><td class="r">${Math.round(s.w * 100)}%</td>
+      <td class="r">${hitTxt}</td><td class="r ${s.hit ? 'up' : 'flat'}">${pct(s.price / +e.buy - 1)}</td></tr>`;
+  }).join('');
+  const manualBlock = manual ? `<div class="q"><b>직접 입력</b> · 상태 ${esc(r.status)}${e.rate !== '' && e.rate != null ? ' · 수익률 ' + ((+e.rate >= 0 ? '+' : '') + e.rate) + '%' : ''} × ${nf.format(amt)}원 = <b>${won(money(r.real + r.hold, e))}</b></div>` : '';
+  const moneyRows = (!manual && r.stages.length) ? `
+    <tr><td>실현</td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r ${cls(r.real)}">${won(money(r.real, e))}</td></tr>
+    ${r.hold ? `<tr><td>평가(보유)</td><td class="r"></td><td class="r"></td><td class="r"></td><td class="r ${cls(r.hold)}">${won(money(r.hold, e))}</td></tr>` : ''}` : '';
+  const rateNote = (e.rate !== '' && e.rate != null)
+    ? `<div class="q"><b>수익률 직접입력</b> · ${(+e.rate >= 0 ? '+' : '') + e.rate}% × ${nf.format(amt)}원 = ${won(money(+e.rate / 100, e))}</div>` : '';
+  const table = manual ? '' : `<table class="tbl"><thead><tr><th>단계</th><th style="text-align:right">가격</th><th style="text-align:right">비중</th><th style="text-align:right">결과</th><th style="text-align:right">수익률</th></tr></thead>
+    <tbody>${rows}${moneyRows}</tbody></table>`;
+  return `<div class="detail">
+    ${table}${manualBlock}
+    ${exitLine}${rateNote}
+    ${e.evidence ? `<div class="q">${esc(e.evidence)}</div>` : ''}
+    ${e.note ? `<div class="q"><b>메모</b> · ${esc(e.note)}</div>` : ''}
+    ${r.ambig ? `<div class="q"><b>미확정</b> · 매수 당일 고가·저가가 매수 시각 이전일 수 있어 확정하지 않았습니다.</div>` : ''}
+    <div class="q">기준금액 ${nf.format(amt)}원 ${state.basis === 'real' && +e.amount && +e.amount !== DEFAULT_AMOUNT ? '(실매수)' : '(100만 원 고정)'}</div>
+    <div class="acts">
+      <button class="btn" data-edit="${e.id}">수정</button>
+      ${e.edited && !e.user ? `<button class="btn" data-reset="${e.id}">리딩 기본값으로</button>` : ''}
+      ${e.user ? `<button class="btn warn" data-del="${e.id}">삭제</button>` : ''}
+    </div></div>`;
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ── 이벤트 ── */
+document.getElementById('tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-room]'); if (!b) return;
+  state.room = b.dataset.room; ssSet(SSK + 'room', state.room); render();
+});
+document.getElementById('filters').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-filter]'); if (!b) return;
+  state.filter = b.dataset.filter; render();
+});
+document.getElementById('periodChips').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-period]'); if (!b) return;
+  const kind = b.dataset.period;
+  if (kind === 'all') state.period.mode = 'all';
+  else if (kind === 'month') { state.period.mode = 'month'; state.period.month = b.dataset.month || ''; }
+  else { state.period.mode = 'range'; ensureRange(); }
+  ssSet(SSK + 'period', state.period);
+  syncPeriodInputs();
+  render();
+});
+document.getElementById('pDates').addEventListener('change', () => {
+  const f = document.getElementById('pFrom'), t = document.getElementById('pTo');
+  state.period.from = f.value || ''; state.period.to = t.value || '';
+  ssSet(SSK + 'period', state.period);
+  render();
+});
+document.getElementById('ruleSeg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-rule]'); if (!b) return;
+  state.rule = +b.dataset.rule; ssSet(SSK + 'rule', state.rule); render();
+});
+document.getElementById('basisSeg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-basis]'); if (!b) return;
+  state.basis = b.dataset.basis; ssSet(SSK + 'basis', state.basis); render();
+});
+const qEl = document.getElementById('q');
+qEl.addEventListener('input', () => {
+  state.q = qEl.value;
+  document.getElementById('qClr').style.display = qEl.value ? 'block' : 'none';
+  render();
+});
+document.getElementById('qClr').addEventListener('click', () => {
+  qEl.value = ''; state.q = ''; document.getElementById('qClr').style.display = 'none'; render();
+});
+
+document.getElementById('list').addEventListener('click', ev => {
+  const ed = ev.target.closest('[data-edit]');
+  if (ed) { openEdit(merged().find(x => x.id === ed.dataset.edit)); return; }
+  const rs = ev.target.closest('[data-reset]');
+  if (rs) { resetEntry(rs.dataset.reset); return; }
+  const dl = ev.target.closest('[data-del]');
+  if (dl) { delUser(dl.dataset.del); return; }
+  const tg = ev.target.closest('[data-toggle]');
+  if (tg) { const id = tg.dataset.toggle; state.open[id] = !state.open[id]; render(); }
+});
+
+/* ── 편집 시트 ── */
+let editing = null;
+const sheet = document.getElementById('editSheet'), scrim = document.getElementById('scrim');
+const showSheet = el => { scrim.classList.add('on'); el.classList.add('on'); };
+const hideSheets = () => { scrim.classList.remove('on'); sheet.classList.remove('on'); document.getElementById('legendSheet').classList.remove('on'); document.getElementById('exportSheet').classList.remove('on'); };
+scrim.addEventListener('click', hideSheets);
+document.getElementById('cancelEdit').addEventListener('click', hideSheets);
+document.getElementById('closeLegend').addEventListener('click', hideSheets);
+
+function openEdit(e) {
+  editing = e ? JSON.parse(JSON.stringify(e)) : {
+    id: '', room: state.room === '전체' ? '종가반' : state.room, kind: state.room === '방송반' ? '단타' : '추천주',
+    date: '12/16', time: '19:50', name: '', code: '', buy: '', targets: [], stop: '',
+    status: 'auto', rate: '', amount: 5000000, note: '',
+    tp: '', sl: state.room === '검색식반' ? 10 : '', dayClose: state.room === '검색식반'
+  };
+  document.getElementById('editTitle').textContent = e ? '추천주 수정' : '추천주 추가';
+  const f = id => document.getElementById(id);
+  f('f_room').value = editing.room; f('f_kind').value = editing.kind || '추천주';
+  f('f_date').value = editing.date; f('f_time').value = editing.time || '';
+  f('f_buy').value = editing.buy || ''; f('f_name').value = editing.name || ''; f('f_code').value = editing.code || '';
+  const t = editing.targets || [];
+  f('f_t1').value = t[0] || ''; f('f_t2').value = t[1] || ''; f('f_t3').value = t[2] || '';
+  f('f_stop').value = editing.stop || ''; f('f_status').value = editing.status || 'auto';
+  f('f_tp').value = (editing.tp === '' || editing.tp == null) ? '' : editing.tp;
+  f('f_sl').value = (editing.sl === '' || editing.sl == null) ? '' : editing.sl;
+  f('f_dayclose').value = editing.dayClose ? '1' : '0';
+  f('f_rate').value = (editing.rate === '' || editing.rate == null) ? '' : editing.rate;
+  f('f_amount').value = (+editing.amount && +editing.amount !== DEFAULT_AMOUNT) ? editing.amount : '';
+  f('f_note').value = editing.note || '';
+  document.getElementById('delEntry').style.display = (e && e.user) ? 'block' : 'none';
+  document.getElementById('resetEntry').style.display = (e && e.edited && !e.user) ? 'block' : 'none';
+  showSheet(sheet);
+}
+document.getElementById('addTop').addEventListener('click', () => openEdit(null));
+
+document.getElementById('saveEdit').addEventListener('click', () => {
+  const f = id => document.getElementById(id).value.trim();
+  const num = v => v === '' ? '' : +v.replace(/[^0-9.\-]/g, '');
+  const targets = [num(f('f_t1')), num(f('f_t2')), num(f('f_t3'))].filter(v => v !== '' && !isNaN(v));
+  const date = normDateInput(f('f_date'));
+  if (!date) { toast('날짜를 12/16 또는 2026-12-16 형식으로 넣어 주세요'); return; }
+  const amount = num(f('f_amount'));
+  const obj = {
+    id: editing.id || ('u' + Date.now().toString(36)),
+    user: !!editing.user,
+    room: f('f_room'), kind: f('f_kind'), date, time: f('f_time'),
+    name: f('f_name') || '이름없음', code: f('f_code'),
+    buy: num(f('f_buy')) || 0, targets,
+    weights: targets.length === 3 ? [.5, .3, .2] : (targets.length === 2 ? [.6, .4] : (targets.length ? [1] : [])),
+    stop: num(f('f_stop')) || null,
+    status: f('f_status'), rate: f('f_rate') === '' ? '' : num(f('f_rate')),
+    amount: amount === '' ? DEFAULT_AMOUNT : amount,
+    tp: f('f_tp') === '' ? '' : num(f('f_tp')),
+    sl: f('f_sl') === '' ? '' : num(f('f_sl')),
+    dayClose: f('f_dayclose') === '1',
+    note: f('f_note'),
+    evidence: editing.evidence || '직접 입력'
+  };
+  if (!editing.id || editing.user) {
+    obj.user = true;
+    lsSet(LSK + 'add:' + obj.id, obj);
+  } else {
+    lsSet(LSK + 'ov:' + obj.id, {
+      room: obj.room, kind: obj.kind, date: obj.date, time: obj.time, name: obj.name, code: obj.code,
+      buy: obj.buy, targets: obj.targets, weights: obj.weights, stop: obj.stop,
+      status: obj.status, rate: obj.rate, amount: obj.amount, note: obj.note,
+      tp: obj.tp, sl: obj.sl, dayClose: obj.dayClose
+    });
+  }
+  hideSheets(); state.open[obj.id] = true;
+  if (state.period.mode !== 'all' && !inPeriod(obj)) {
+    state.period.mode = 'all'; ssSet(SSK + 'period', state.period);
+  }
+  render();
+});
+
+function normDateInput(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return null;
+  let y = String(DATA_YEAR), mo = '', d = '';
+  let m = s.match(/^(\d{4})\s*[-\/.]\s*(\d{1,2})\s*[-\/.]\s*(\d{1,2})$/);
+  if (m) { y = m[1]; mo = m[2]; d = m[3]; }
+  else {
+    m = s.match(/^(\d{1,2})\s*[-\/.]\s*(\d{1,2})$/);
+    if (m) { mo = m[1]; d = m[2]; }
+    else if (/^\d{1,2}$/.test(s)) {
+      mo = state.period.mode === 'month' && state.period.month ? state.period.month.slice(5, 7) : '12';
+      d = s;
+    } else return null;
+  }
+  const M = +mo, D = +d;
+  if (!(M >= 1 && M <= 12 && D >= 1 && D <= 31)) return null;
+  return y === String(DATA_YEAR) ? pad2(M) + '/' + pad2(D) : y + '-' + pad2(M) + '-' + pad2(D);
+}
+
+document.getElementById('delEntry').addEventListener('click', () => {
+  if (!editing || !editing.user) return;
+  delUser(editing.id); hideSheets();
+});
+document.getElementById('resetEntry').addEventListener('click', () => {
+  if (!editing) return;
+  resetEntry(editing.id); hideSheets();
+});
+function delUser(id) { try { localStorage.removeItem(LSK + 'add:' + id); } catch (e) {} render(); }
+function resetEntry(id) {
+  try { localStorage.removeItem(LSK + 'ov:' + id); } catch (e) {}
+  state.open[id] = true; render();
+}
+function toast(msg) {
+  const s = document.createElement('div');
+  s.textContent = msg;
+  s.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#c0392b;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;z-index:99;font-weight:700';
+  document.body.appendChild(s); setTimeout(() => s.remove(), 1800);
+}
+
+document.getElementById('openLegend').addEventListener('click', () => {
+  document.getElementById('legendBody').innerHTML = DATA.legend;
+  document.getElementById('needList').innerHTML = DATA.need.map(n =>
+    `<div class="need"><b>${esc(n.date)} · ${esc(n.name)}</b><br>${esc(n.reason)}</div>`).join('');
+  showSheet(document.getElementById('legendSheet'));
+});
+
+/* ── 내보내기 (CSV) ── */
+function matchStatus(e, s) {
+  const st = e.r.status;
+  if (s === '익절') return st === '익절' || st === '부분익절';
+  if (s === '부분익절') return st === '부분익절';
+  if (s === '홀딩') return st === '홀딩' || st === '미확정';
+  if (s === '손절') return st === '손절';
+  return true;
+}
+function allEvaluated() {
+  return merged().map(e => Object.assign({}, e, { r: evaluate(e, state.rule) }));
+}
+function scopeRows(scope, all) {
+  let rows = all.filter(inPeriod);
+  if (scope === 'view') {
+    rows = rows.filter(e => state.room === '전체' || e.room === state.room);
+    if (state.filter !== '전체') rows = rows.filter(e => matchStatus(e, state.filter));
+    const q = state.q.trim().toLowerCase();
+    if (q) rows = rows.filter(e => [e.name, e.code, e.date, shortDate(e.date), mdLabel(e.date), e.time, e.note, e.evidence, e.room, e.kind,
+      e.r.status, (e.r.exit && e.r.exit.tag) || ''].join(' ').toLowerCase().includes(q));
+  } else if (scope.indexOf('room:') === 0) {
+    rows = rows.filter(e => e.room === scope.slice(5));
+  } else if (scope !== 'all') {
+    rows = rows.filter(e => matchStatus(e, scope));
+  }
+  return rows.slice().sort((a, b) => (ymdOf(a.date) + a.time).localeCompare(ymdOf(b.date) + b.time));
+}
+const csvEsc = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function buildCsv(rows) {
+  const head = ['순번', '날짜', '요일', '시간', '방', '구분', '종목명', '종목코드', '매수가',
+    '1차 매도가', '2차 매도가', '3차 매도가', '손절가', '상태', '판정(공지/시세)',
+    '수익률(%)', '수익금(원)', '기준금액(원)', '실매수금액(원)', '직접입력 수익률(%)',
+    '청산일', '청산가', '청산 사유', '수정여부', '메모', '근거'];
+  const lines = [head.join(',')];
+  let sMoney = 0, sAmount = 0;
+  rows.forEach((e, i) => {
+    const r = e.r, tot = r.real + r.hold, tg = e.targets || [];
+    const amt = amountOf(e), money = Math.round(tot * amt);
+    sMoney += money; sAmount += amt;
+    lines.push([i + 1, shortDate(e.date), dowOf(e.date), e.time || '', e.room, e.kind || '추천주', e.name, e.code || '',
+      +e.buy || 0, tg[0] || '', tg[1] || '', tg[2] || '', e.stop || '', r.status,
+      r.src === 'manual' ? '직접입력' : (r.src === 'rule' ? '규칙' : (r.src === 'market' ? '시세' : '공지')),
+      (tot * 100).toFixed(2), Math.round(money), amt, (+e.amount || DEFAULT_AMOUNT),
+      (e.rate === '' || e.rate == null) ? '' : e.rate,
+      r.exit ? FD(r.exit.date) : '', r.exit && r.exit.price ? Math.round(r.exit.price) : '',
+      r.exit ? r.exit.tag : '', e.edited ? '수정' : '', e.note || '', e.evidence || ''
+    ].map(csvEsc).join(','));
+  });
+  const rate = sAmount ? (sMoney / sAmount * 100).toFixed(2) : '0.00';
+  lines.push(['합계', '', '', '', '', '', rows.length + '건', '', '', '', '', '', '', '', '',
+    rate, Math.round(sMoney), sAmount, '', '', '', '', '', '', '', ''].map(csvEsc).join(','));
+  return lines.join('\r\n');
+}
+function downloadCsv(scope, label) {
+  const rows = scopeRows(scope, allEvaluated());
+  if (!rows.length) { toast('내보낼 종목이 없습니다'); return; }
+  const blob = new Blob(['\ufeff' + buildCsv(rows)], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '위너스리딩방_' + periodTag() + '_' + label + '_' + rows.length + '건.csv';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} a.remove(); }, 2000);
+  hideSheets();
+  toast('CSV 내보냄 · ' + rows.length + '건');
+}
+document.getElementById('openExport').addEventListener('click', () => {
+  document.getElementById('copyWrap').style.display = 'none';
+  document.getElementById('copyText').value = '';
+  const all = allEvaluated();
+  const cnt = (sc) => scopeRows(sc, all).length;
+  const et = document.getElementById('exportTitle');
+  if (et) et.textContent = '내보내기 (CSV) · ' + (periodLabel() || '전체 기간');
+  const viewLabel = (periodLabel() ? periodLabel() + ' · ' : '') + (state.room === '전체' ? '전체' : state.room) + (state.filter === '전체' ? '' : ' · ' + state.filter) + (state.q.trim() ? ' · 검색' : '');
+  const items = [
+    ['view', '지금 보는 그대로 (' + viewLabel + ')', cnt('view'), true],
+    ['all', '전종목', cnt('all'), false],
+    ['익절', '익절만 (부분익절 포함)', cnt('익절'), false],
+    ['손절', '손절만', cnt('손절'), false],
+    ['홀딩', '홀딩만 (평가중)', cnt('홀딩'), false],
+    ['room:종가반', '종가반만', cnt('room:종가반'), false],
+    ['room:방송반', '방송반만', cnt('room:방송반'), false],
+    ['room:시가반', '시가반만', cnt('room:시가반'), false],
+    ['room:검색식반', '검색식반만', cnt('room:검색식반'), false]
+  ];
+  document.getElementById('exList').innerHTML = items.map(([sc, lb, n, hl]) =>
+    `<div class="exrow"><button data-scope="${sc}" data-label="${esc(lb)}" class="${hl ? 'hl' : ''}">${esc(lb)}<span class="n">${n}건</span></button><button class="cp" data-copy="${sc}" data-label="${esc(lb)}" title="카톡용 텍스트 복사">📋</button></div>`).join('');
+  showSheet(document.getElementById('exportSheet'));
+});
+function scopeLabel(sc) {
+  if (sc === 'view') return (state.room === '전체' ? '전체' : state.room) + (state.filter === '전체' ? '' : '·' + state.filter);
+  return sc.replace('room:', '').replace('all', '전종목').replace('view', '보는화면');
+}
+function buildText(rows, label) {
+  const tot = rows.reduce((a, e) => a + Math.round(money(e.r.real + e.r.hold, e)), 0);
+  const amt = rows.reduce((a, e) => a + amountOf(e), 0) || 1;
+  const out = ['📊 위너스 리딩방 ' + (periodLabel() || '전체 기간') + ' · ' + label,
+    '총 ' + rows.length + '건 · 합계 ' + won(tot) + ' (' + pct(tot / amt) + ')', ''];
+  const byRoom = {};
+  rows.forEach(e => { (byRoom[e.room] = byRoom[e.room] || []).push(e); });
+  Object.keys(byRoom).forEach(rm => {
+    out.push('[' + rm + ']');
+    byRoom[rm].forEach(e => {
+      const r = e.r, t = r.real + r.hold;
+      out.push(shortDate(e.date) + ' ' + e.name + ' ' + nf.format(+e.buy) + '원 → ' + r.status + ' ' + pct(t) + ' (' + won(money(t, e)) + ')' + (r.exit && r.exit.tag ? ' · ' + r.exit.tag : ''));
+    });
+    out.push('');
+  });
+  out.push('* 기본 익절 기준 ' + (state.rule === 0.03 ? '+3.0%' : '+2.5%') + ' · 종목당 ' + (state.basis === 'real' ? '실매수금액 기준' : '100만 원 가정'));
+  return out.join('\n');
+}
+function fallbackCopy(t) {
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+function copyText(scope) {
+  const rows = scopeRows(scope, allEvaluated());
+  if (!rows.length) { toast('복사할 종목이 없습니다'); return; }
+  const txt = buildText(rows, scopeLabel(scope));
+  const box = document.getElementById('copyText');
+  box.value = txt;
+  document.getElementById('copyWrap').style.display = 'block';
+  fallbackCopy(txt);
+  try { box.focus(); box.setSelectionRange(0, txt.length); } catch (e) {}
+  toast('카톡용 텍스트를 아래에 띄웠습니다 · ' + rows.length + '건');
+}
+document.getElementById('selectAll').addEventListener('click', () => {
+  const box = document.getElementById('copyText');
+  try { box.focus(); box.setSelectionRange(0, box.value.length); } catch (e) {}
+  fallbackCopy(box.value);
+  toast('전체 선택했습니다 · 길게 눌러 복사하세요');
+});
+document.getElementById('copyAgain').addEventListener('click', () => {
+  const box = document.getElementById('copyText');
+  fallbackCopy(box.value);
+  toast('복사했습니다 (안 되면 길게 눌러 복사하세요)');
+});
+document.getElementById('copyView').addEventListener('click', () => copyText('view'));
+document.getElementById('exList').addEventListener('click', ev => {
+  const c = ev.target.closest('[data-copy]');
+  if (c) { copyText(c.dataset.copy); return; }
+  const b = ev.target.closest('[data-scope]'); if (!b) return;
+  const label = (b.dataset.scope === 'view' ? '보는화면' : b.dataset.scope.replace('room:', '').replace('all', '전종목'));
+  downloadCsv(b.dataset.scope, label);
+});
+document.getElementById('closeExport').addEventListener('click', hideSheets);
+
+window.addEventListener('error', ev => {
+  const b = document.createElement('div');
+  b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));background:#7a1d1d;color:#fff;font-size:12px;padding:8px 10px;border-radius:10px;z-index:999;line-height:1.4';
+  b.textContent = '화면 오류: ' + (ev.message || 'unknown');
+  document.body.appendChild(b);
+});
+try {
+  if (state.period.mode === 'range') { ensureRange(); syncPeriodInputs(); }
+  render();
+} catch (err) {
+  document.getElementById('list').innerHTML = '<div class="empty"><b>데이터를 읽지 못했습니다</b>' + (err && err.message ? err.message : '') + '</div>';
+}
+</script>
+</body>
+</html>
